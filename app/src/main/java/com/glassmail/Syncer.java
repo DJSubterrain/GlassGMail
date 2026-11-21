@@ -50,8 +50,10 @@ final class Syncer {
                 error = e.getMessage();
             } catch (IOException e) {
                 error = "Could not reach Gmail. Check your connection.";
-            } catch (RuntimeException e) {
-                error = "Something went wrong reading your mail.";
+            } catch (Throwable t) {
+                CrashLog.record(c, "sync error", t);
+                error = "Internal error: " + t.getClass().getSimpleName()
+                        + (t.getMessage() == null ? "" : " - " + t.getMessage());
             }
             if (!error.isEmpty()) {
                 MailCache.saveError(c, error);

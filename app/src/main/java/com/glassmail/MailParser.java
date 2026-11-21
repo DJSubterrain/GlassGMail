@@ -137,7 +137,7 @@ final class MailParser {
             }
             text = text.replaceAll("[\\s\\u00a0\\u200b-\\u200f\\u034f]+", " ").trim();
             return text.length() > maxChars ? text.substring(0, maxChars) : text;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | StackOverflowError e) {
             return "";
         }
     }
@@ -307,12 +307,61 @@ final class MailParser {
     }
 
     static String stripHtml(String html) {
-        String s = html.replaceAll("(?is)<(style|script|head)[^>]*>.*?(</\\1>|$)", " ");
-        s = s.replaceAll("(?is)<!--.*?(-->|$)", " ");
-        s = s.replaceAll("(?i)<(br|/p|/div|/tr|/li|/h[1-6])[^>]*>", " ");
-        s = s.replaceAll("(?s)<[^>]*>?", " ");
+        StringBuilder out = new StringBuilder(html.length());
+        int n = html.length();
+        int i = 0;
+        while (i < n) {
+            char c = html.charAt(i);
+            if (c != '<') {
+                out.append(c);
+                i++;
+                continue;
+            }
+            if (html.startsWith("<!--", i)) {
+                int e = html.indexOf("-->", i + 4);
+                i = e < 0 ? n : e + 3;
+                out.append(' ');
+                continue;
+            }
+            int end = html.indexOf('>', i);
+            if (end < 0) {
+                break;   // a tag cut off by the end of the fetched text
+            }
+            int j = i + 1;
+            boolean closing = j < end && html.charAt(j) == '/';
+            if (closing) {
+                j++;
+            }
+            int k = j;
+            while (k < end && Character.isLetterOrDigit(html.charAt(k))) {
+                k++;
+            }
+            String name = html.substring(j, k).toLowerCase(Locale.US);
+            if (!closing && (name.equals("style") || name.equals("script") || name.equals("head"))) {
+                int close = indexOfIgnoreCase(html, "</" + name, end);
+                if (close < 0) {
+                    break;   // never closed within the fetched text
+                }
+                int ce = html.indexOf('>', close);
+                i = ce < 0 ? n : ce + 1;
+                out.append(' ');
+                continue;
+            }
+            out.append(' ');
+            i = end + 1;
+        }
+        String s = out.toString();
         return s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
-                .replace("&quot;", "\"").replace("&#39;", "'").replace("&zwnj;", " ").replace("&rsquo;", "'")
-                .replaceAll("&#\\d+;", " ");
+                .replace("&quot;", "\"").replace("&#39;", "'").replace("&zwnj;", " ").replace("&rsquo;", "'");
+    }
+
+    private static int indexOfIgnoreCase(String s, String what, int from) {
+        int max = s.length() - what.length();
+        for (int i = from; i <= max; i++) {
+            if (s.regionMatches(true, i, what, 0, what.length())) {
+                return i;
+            }
+        }
+        return -1;
     }
 }

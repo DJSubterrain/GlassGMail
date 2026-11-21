@@ -368,6 +368,26 @@ public class SettingsActivity extends Activity {
     }
 
     private void buildAbout() {
+        heading("Problems");
+        final String report = CrashLog.read(this);
+        if (report == null) {
+            note("No errors have been recorded.");
+        } else {
+            TextView t = note(report);
+            t.setTextSize(11);
+            t.setTextIsSelectable(true);
+            button("Share this error report", v -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_TEXT, report);
+                startActivity(Intent.createChooser(send, "Share error report"));
+            });
+            button("Clear the error report", v -> {
+                CrashLog.clear(this);
+                recreate();
+            });
+        }
+
         heading("Privacy");
         note("Your app password is stored encrypted on this phone only. Emails are downloaded to a small cache on "
                 + "this phone for the widget to draw. Nothing is sent anywhere except to Gmail itself. You can "

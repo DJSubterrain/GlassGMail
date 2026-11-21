@@ -20,7 +20,7 @@ public class MailWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager mgr, int[] ids) {
         for (int id : ids) {
-            mgr.updateAppWidget(id, build(context, mgr, id));
+            mgr.updateAppWidget(id, safeBuild(context, mgr, id));
         }
         mgr.notifyAppWidgetViewDataChanged(ids, R.id.list);
         if (System.currentTimeMillis() - MailCache.load(context).synced > 10 * 60_000L) {
@@ -30,7 +30,7 @@ public class MailWidget extends AppWidgetProvider {
 
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager mgr, int id, Bundle newOptions) {
-        mgr.updateAppWidget(id, build(context, mgr, id));
+        mgr.updateAppWidget(id, safeBuild(context, mgr, id));
     }
 
     @Override
@@ -62,7 +62,7 @@ public class MailWidget extends AppWidgetProvider {
             return;
         }
         for (int id : ids) {
-            mgr.updateAppWidget(id, build(app, mgr, id));
+            mgr.updateAppWidget(id, safeBuild(app, mgr, id));
         }
         mgr.notifyAppWidgetViewDataChanged(ids, R.id.list);
     }
@@ -74,6 +74,19 @@ public class MailWidget extends AppWidgetProvider {
         }
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return launch;
+    }
+
+    private static RemoteViews safeBuild(Context c, AppWidgetManager mgr, int id) {
+        try {
+            return build(c, mgr, id);
+        } catch (Throwable t) {
+            CrashLog.record(c, "widget drawing error", t);
+            RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_mail);
+            rv.setTextViewText(R.id.empty, "Widget error: " + t.getClass().getSimpleName()
+                    + ". Open Glass Mail to see details.");
+            rv.setTextColor(R.id.empty, 0xFFFFFFFF);
+            return rv;
+        }
     }
 
     private static RemoteViews build(Context c, AppWidgetManager mgr, int id) {
