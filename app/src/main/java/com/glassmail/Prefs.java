@@ -14,7 +14,7 @@ final class Prefs {
     static final String KEY_BOX = "box";
     static final String KEY_COUNT = "count";
     static final String KEY_INTERVAL = "interval";
-    static final String KEY_OPEN = "open_mode";
+    static final String KEY_OPEN = "open_mode2";
     static final String KEY_PREVIEW = "preview";
     static final String KEY_TINT = "tint";
     static final String KEY_PANEL_ALPHA = "panel_alpha";
@@ -64,9 +64,11 @@ final class Prefs {
             "ALL", "UNSEEN", "FLAGGED"};
 
     static final int[] INTERVALS = {15, 30, 60, 120, 240};
-    /** 0 and 2 ask the Gmail app to open the conversation (two ways of naming the account); 1 uses the browser. */
-    static final String[] OPEN_NAMES = {"Gmail app (account number)", "Web browser", "Gmail app (by address)"};
-    static final int DEF_OPEN = 1;
+/** How a tap opens the email; see OpenMailActivity for what each one does. */
+    static final String[] OPEN_NAMES = {
+            "Web browser, basic view", "Web browser, print view", "Web browser, standard (may land on inbox)",
+            "Gmail app (account number)", "Gmail app (by address)"};
+    static final int DEF_OPEN = 0;
 
     static final int MIN_COUNT = 5;
     static final int MAX_COUNT = 30;

@@ -33,10 +33,28 @@ public class OpenMailActivity extends Activity {
             return;
         }
         int mode = Prefs.get(this).getInt(Prefs.KEY_OPEN, Prefs.DEF_OPEN);
-        String account = mode == 2 ? Uri.encode(email, "@") : "0";
-        Uri uri = Uri.parse("https://mail.google.com/mail/u/" + account + "/#all/" + thread);
+        String who = Uri.encode(email, "@");
+        String base = "https://mail.google.com/mail/u/0/";
+        Uri uri;
+        switch (mode) {
+            case 0:   // Gmail's basic HTML view: the conversation id is in the address itself, not after a #
+                uri = Uri.parse(base + "h/?&v=c&th=" + thread + "&authuser=" + who);
+                break;
+            case 1:   // the printable view of the conversation
+                uri = Uri.parse(base + "?ui=2&view=pt&search=all&th=" + thread + "&authuser=" + who);
+                break;
+            case 2:
+                uri = Uri.parse(base + "#all/" + thread);
+                break;
+            case 3:
+                uri = Uri.parse(base + "#all/" + thread);
+                break;
+            default:
+                uri = Uri.parse("https://mail.google.com/mail/u/" + who + "/#all/" + thread);
+                break;
+        }
         try {
-            if (mode == 1) {
+            if (mode <= 2) {
                 Intent b = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER);
                 b.setData(uri);
                 startActivity(b);

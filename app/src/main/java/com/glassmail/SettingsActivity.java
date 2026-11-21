@@ -494,9 +494,10 @@ public class SettingsActivity extends Activity {
 
         heading("When you tap an email");
         spinner(Prefs.OPEN_NAMES, Prefs.KEY_OPEN, Prefs.DEF_OPEN);
-        note("\"Web browser\" always opens the exact email and is the safe choice. The two \"Gmail app\" choices ask "
-                + "the Gmail app to open that conversation, which some versions of Gmail can't do (it may only open "
-                + "your inbox, or even close). If one crashes Gmail, switch back to \"Web browser\".");
+        note("Gmail's mobile website tends to drop the email's address and land on your inbox. \"Basic view\" and "
+                + "\"print view\" put the address where it survives, so try those first (one of them should open "
+                + "the exact email; you may need to sign in once). The two \"Gmail app\" choices ask the Gmail app "
+                + "instead, which crashes on some phones.");
     }
 
     private void buildLook() {
