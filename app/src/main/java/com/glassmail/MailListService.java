@@ -67,10 +67,10 @@ public class MailListService extends RemoteViewsService {
             rv.setInt(R.id.row_bg, "setColorFilter", look.rowTint | 0xFF000000);
             rv.setInt(R.id.row_bg, "setImageAlpha", Math.round(look.rowAlpha * 2.55f));
 
-            rv.setTextViewText(R.id.row_sender, styled(m.from.isEmpty() ? "(unknown)" : m.from, m.unread));
-            rv.setTextViewText(R.id.row_date, formatDate(m.date));
-            rv.setTextViewText(R.id.row_subject, styled(subject.isEmpty() ? "(no subject)" : subject, m.unread));
-            rv.setTextViewText(R.id.row_preview, preview);
+            rv.setTextViewText(R.id.row_sender, TextStyles.apply(m.from.isEmpty() ? "(unknown)" : m.from, look.senderStyle, m.unread && look.unreadBold));
+            rv.setTextViewText(R.id.row_date, TextStyles.apply(formatDate(m.date), look.dateStyle, false));
+            rv.setTextViewText(R.id.row_subject, TextStyles.apply(subject.isEmpty() ? "(no subject)" : subject, look.subjectStyle, m.unread && look.unreadBold));
+            rv.setTextViewText(R.id.row_preview, TextStyles.apply(preview, look.previewStyle, false));
             rv.setTextColor(R.id.row_sender, look.senderCol);
             rv.setTextColor(R.id.row_subject, look.subjectCol);
             rv.setTextColor(R.id.row_date, look.dateCol);
@@ -86,14 +86,6 @@ public class MailListService extends RemoteViewsService {
             fill.putExtra(OpenMailActivity.EXTRA_THREAD, m.thread);
             rv.setOnClickFillInIntent(R.id.row_root, fill);
             return rv;
-        }
-
-        private static CharSequence styled(String s, boolean bold) {
-            SpannableString sp = new SpannableString(s);
-            if (bold) {
-                sp.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
-            return sp;
         }
 
         private String formatDate(long when) {

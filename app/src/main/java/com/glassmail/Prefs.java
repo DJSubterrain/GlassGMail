@@ -14,7 +14,7 @@ final class Prefs {
     static final String KEY_BOX = "box";
     static final String KEY_COUNT = "count";
     static final String KEY_INTERVAL = "interval";
-    static final String KEY_OPEN = "open";
+    static final String KEY_OPEN = "open_mode";
     static final String KEY_PREVIEW = "preview";
     static final String KEY_TINT = "tint";
     static final String KEY_PANEL_ALPHA = "panel_alpha";
@@ -37,12 +37,24 @@ final class Prefs {
     static final String KEY_DATE_COL = "date_col";
     static final String KEY_DATE_SIZE = "date_size";
 
+    /** Bold / italic / underline for each part: a bit mask of STYLE_* values. */
+    static final String KEY_HDR_STYLE = "hdr_style";
+    static final String KEY_SENDER_STYLE = "sender_style";
+    static final String KEY_SUBJECT_STYLE = "subject_style";
+    static final String KEY_PREVIEW_STYLE = "preview_style";
+    static final String KEY_DATE_STYLE = "date_style";
+    static final String KEY_UNREAD_BOLD = "unread_bold";
+    static final int STYLE_BOLD = 1;
+    static final int STYLE_ITALIC = 2;
+    static final int STYLE_UNDERLINE = 4;
+
     /** Every setting that goes through the Save button (not the account itself). */
     static final String[] SAVED_KEYS = {
             KEY_BOX, KEY_COUNT, KEY_INTERVAL, KEY_OPEN, KEY_PREVIEW, KEY_TINT, KEY_PANEL_ALPHA, KEY_ROW_TINT,
             KEY_ROW_ALPHA, KEY_RADIUS, KEY_SHEEN, KEY_EDGE, KEY_TEXT, KEY_HDR_COL, KEY_HDR_SIZE, KEY_SENDER_COL,
             KEY_SENDER_SIZE, KEY_SUBJECT_COL, KEY_SUBJECT_SIZE, KEY_PREVIEW_COL, KEY_PREVIEW_SIZE, KEY_DATE_COL,
-            KEY_DATE_SIZE};
+            KEY_DATE_SIZE, KEY_HDR_STYLE, KEY_SENDER_STYLE, KEY_SUBJECT_STYLE, KEY_PREVIEW_STYLE, KEY_DATE_STYLE,
+            KEY_UNREAD_BOLD};
 
     /** Mailbox choices: shown name, and the IMAP search that picks them. */
     static final String[] BOX_NAMES = {"Primary", "Social", "Promotions", "Updates", "Inbox", "Unread", "Starred"};
@@ -52,7 +64,9 @@ final class Prefs {
             "ALL", "UNSEEN", "FLAGGED"};
 
     static final int[] INTERVALS = {15, 30, 60, 120, 240};
-    static final String[] OPEN_NAMES = {"Gmail app", "Web browser"};
+    /** 0 and 2 ask the Gmail app to open the conversation (two ways of naming the account); 1 uses the browser. */
+    static final String[] OPEN_NAMES = {"Gmail app (account number)", "Web browser", "Gmail app (by address)"};
+    static final int DEF_OPEN = 1;
 
     static final int MIN_COUNT = 5;
     static final int MAX_COUNT = 30;
@@ -82,6 +96,8 @@ final class Prefs {
         int edge;           // 0-100
         int hdrCol, senderCol, subjectCol, previewCol, dateCol;
         int hdrSize, senderSize, subjectSize, previewSize, dateSize;   // sp
+        int hdrStyle, senderStyle, subjectStyle, previewStyle, dateStyle;   // STYLE_* masks
+        boolean unreadBold;
         boolean preview;
         String boxName;
 
@@ -105,6 +121,12 @@ final class Prefs {
             l.subjectSize = clamp(p.getInt(KEY_SUBJECT_SIZE, 14), 8, 28);
             l.previewSize = clamp(p.getInt(KEY_PREVIEW_SIZE, 13), 8, 24);
             l.dateSize = clamp(p.getInt(KEY_DATE_SIZE, 12), 8, 20);
+            l.hdrStyle = p.getInt(KEY_HDR_STYLE, 0);
+            l.senderStyle = p.getInt(KEY_SENDER_STYLE, 0);
+            l.subjectStyle = p.getInt(KEY_SUBJECT_STYLE, 0);
+            l.previewStyle = p.getInt(KEY_PREVIEW_STYLE, 0);
+            l.dateStyle = p.getInt(KEY_DATE_STYLE, 0);
+            l.unreadBold = p.getBoolean(KEY_UNREAD_BOLD, true);
             l.preview = p.getBoolean(KEY_PREVIEW, true);
             int box = clamp(p.getInt(KEY_BOX, 0), 0, BOX_NAMES.length - 1);
             l.boxName = BOX_NAMES[box];

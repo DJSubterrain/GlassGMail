@@ -8,7 +8,6 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.View;
 
@@ -56,12 +55,17 @@ final class PreviewView extends View {
         canvas.restore();
     }
 
+    private void setFace(int style, boolean extraBold) {
+        paint.setTypeface(TextStyles.typeface(style, extraBold));
+        paint.setUnderlineText((style & Prefs.STYLE_UNDERLINE) != 0);
+    }
+
     private void drawContent(Canvas canvas, float w, float h, Prefs.Look look) {
         float pad = 12 * density;
         paint.setStyle(Paint.Style.FILL);
 
         paint.setColor(look.hdrCol);
-        paint.setTypeface(Typeface.DEFAULT);
+        setFace(look.hdrStyle, false);
         paint.setTextSize(sp(look.hdrSize));
         canvas.drawText(look.boxName, pad + 4 * density, pad + 10 * density + sp(look.hdrSize) * 0.5f, paint);
 
@@ -69,6 +73,7 @@ final class PreviewView extends View {
         paint.setColor(GlassPainter.withAlpha(look.rowTint, Math.max(look.rowAlpha, 12) / 100f));
         canvas.drawRoundRect(pill, 16 * density, 16 * density, paint);
         // a small pencil in the pill
+        setFace(0, false);
         paint.setColor(look.hdrCol);
         paint.setStrokeWidth(2.2f * density);
         paint.setStyle(Paint.Style.STROKE);
@@ -99,26 +104,27 @@ final class PreviewView extends View {
             boolean unread = row == SAMPLE[0] || row == SAMPLE[1];
             float x = r.left + 12 * density;
             float base = r.top + 9 * density + sS;
-            paint.setTypeface(unread ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            boolean boldUnread = unread && look.unreadBold;
+            setFace(look.senderStyle, boldUnread);
             paint.setColor(look.senderCol);
             paint.setTextSize(sS);
             canvas.drawText(row[0], x, base, paint);
 
-            paint.setTypeface(Typeface.DEFAULT);
+            setFace(look.dateStyle, false);
             paint.setColor(look.dateCol);
             paint.setTextSize(sp(look.dateSize));
             float dw = paint.measureText(row[1]);
             canvas.drawText(row[1], r.right - 12 * density - dw, base, paint);
 
             base += sJ * 1.2f;
-            paint.setTypeface(unread ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            setFace(look.subjectStyle, boldUnread);
             paint.setColor(look.subjectCol);
             paint.setTextSize(sJ);
             canvas.drawText(row[2], x, base, paint);
 
             if (look.preview) {
                 base += sP * 1.25f;
-                paint.setTypeface(Typeface.DEFAULT);
+                setFace(look.previewStyle, false);
                 paint.setColor(look.previewCol);
                 paint.setTextSize(sP);
                 canvas.drawText(row[3], x, base, paint);

@@ -113,7 +113,7 @@ public class MailWidget extends AppWidgetProvider {
         if (!snap.error.isEmpty() && !snap.mails.isEmpty()) {
             title += " (not updated)";
         }
-        rv.setTextViewText(R.id.hdr_title, title);
+        rv.setTextViewText(R.id.hdr_title, TextStyles.apply(title, look.hdrStyle, false));
         rv.setTextColor(R.id.hdr_title, col);
         rv.setTextViewTextSize(R.id.hdr_title, TypedValue.COMPLEX_UNIT_SP, look.hdrSize);
         rv.setInt(R.id.hdr_icon, "setColorFilter", col);

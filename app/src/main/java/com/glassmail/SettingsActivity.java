@@ -323,6 +323,35 @@ public class SettingsActivity extends Activity {
         });
     }
 
+    /** Bold / Italic / Underline tick boxes for one part of the text. */
+    private void styleRow(String key) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        final int[] bits = {Prefs.STYLE_BOLD, Prefs.STYLE_ITALIC, Prefs.STYLE_UNDERLINE};
+        final String[] names = {"Bold", "Italic", "Underline"};
+        final int start = prefs.getInt(key, 0);
+        for (int i = 0; i < 3; i++) {
+            final int bit = bits[i];
+            CheckBox cb = new CheckBox(this);
+            cb.setText(names[i]);
+            cb.setChecked((start & bit) != 0);
+            if (bit == Prefs.STYLE_BOLD) {
+                cb.setTypeface(null, android.graphics.Typeface.BOLD);
+            } else if (bit == Prefs.STYLE_ITALIC) {
+                cb.setTypeface(null, android.graphics.Typeface.ITALIC);
+            } else {
+                cb.setPaintFlags(cb.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+            }
+            cb.setOnCheckedChangeListener((b, on) -> {
+                int cur = prefs.getInt(key, 0);
+                prefs.edit().putInt(key, on ? (cur | bit) : (cur & ~bit)).apply();
+                changed();
+            });
+            row.addView(cb, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        page.addView(row);
+    }
+
     private void colourRow(String title, String key, int def) {
         final Button b = new Button(this);
         b.setAllCaps(false);
@@ -464,9 +493,10 @@ public class SettingsActivity extends Activity {
         note("Web addresses in subjects and previews are shown as \"Link\".");
 
         heading("When you tap an email");
-        spinner(Prefs.OPEN_NAMES, Prefs.KEY_OPEN, 0);
-        note("\"Gmail app\" tries to open that exact conversation in the Gmail app. If it only opens your inbox, "
-                + "choose \"Web browser\", which always opens the exact email.");
+        spinner(Prefs.OPEN_NAMES, Prefs.KEY_OPEN, Prefs.DEF_OPEN);
+        note("\"Web browser\" always opens the exact email and is the safe choice. The two \"Gmail app\" choices ask "
+                + "the Gmail app to open that conversation, which some versions of Gmail can't do (it may only open "
+                + "your inbox, or even close). If one crashes Gmail, switch back to \"Web browser\".");
     }
 
     private void buildLook() {
@@ -485,24 +515,38 @@ public class SettingsActivity extends Activity {
     private void buildText() {
         int legacy = real.getInt(Prefs.KEY_TEXT, 0xFFFFFFFF);
         heading("Text");
-        note("Colour and size for each part of the widget. Sizes are in sp, the same units Android uses for text.");
+        note("Colour, size and style for each part of the widget. Sizes are in sp, the same units Android uses for text.");
+        CheckBox ub = new CheckBox(this);
+        ub.setText("Show unread emails in bold");
+        ub.setChecked(prefs.getBoolean(Prefs.KEY_UNREAD_BOLD, true));
+        ub.setOnCheckedChangeListener((b, on) -> {
+            prefs.edit().putBoolean(Prefs.KEY_UNREAD_BOLD, on).apply();
+            changed();
+        });
+        page.addView(ub);
         colourRow("Header colour (title and icons)", Prefs.KEY_HDR_COL, legacy);
         slider("Header size: %d sp", Prefs.KEY_HDR_SIZE, 10, 32, 20);
+        styleRow(Prefs.KEY_HDR_STYLE);
         colourRow("Sender colour", Prefs.KEY_SENDER_COL, legacy);
         slider("Sender size: %d sp", Prefs.KEY_SENDER_SIZE, 8, 28, 16);
+        styleRow(Prefs.KEY_SENDER_STYLE);
         colourRow("Subject colour", Prefs.KEY_SUBJECT_COL, legacy);
         slider("Subject size: %d sp", Prefs.KEY_SUBJECT_SIZE, 8, 28, 14);
+        styleRow(Prefs.KEY_SUBJECT_STYLE);
         colourRow("Preview text colour", Prefs.KEY_PREVIEW_COL, Prefs.DEF_SOFT);
         slider("Preview text size: %d sp", Prefs.KEY_PREVIEW_SIZE, 8, 24, 13);
+        styleRow(Prefs.KEY_PREVIEW_STYLE);
         colourRow("Date colour (and paperclip)", Prefs.KEY_DATE_COL, Prefs.DEF_SOFT);
         slider("Date size: %d sp", Prefs.KEY_DATE_SIZE, 8, 20, 12);
+        styleRow(Prefs.KEY_DATE_STYLE);
         button("Reset the look and text to defaults", v -> {
             SharedPreferences.Editor e = prefs.edit();
             for (String k : new String[]{Prefs.KEY_TINT, Prefs.KEY_PANEL_ALPHA, Prefs.KEY_ROW_TINT, Prefs.KEY_ROW_ALPHA,
                     Prefs.KEY_RADIUS, Prefs.KEY_SHEEN, Prefs.KEY_EDGE, Prefs.KEY_TEXT, Prefs.KEY_HDR_COL,
                     Prefs.KEY_HDR_SIZE, Prefs.KEY_SENDER_COL, Prefs.KEY_SENDER_SIZE, Prefs.KEY_SUBJECT_COL,
                     Prefs.KEY_SUBJECT_SIZE, Prefs.KEY_PREVIEW_COL, Prefs.KEY_PREVIEW_SIZE, Prefs.KEY_DATE_COL,
-                    Prefs.KEY_DATE_SIZE}) {
+                    Prefs.KEY_DATE_SIZE, Prefs.KEY_HDR_STYLE, Prefs.KEY_SENDER_STYLE, Prefs.KEY_SUBJECT_STYLE,
+                    Prefs.KEY_PREVIEW_STYLE, Prefs.KEY_DATE_STYLE, Prefs.KEY_UNREAD_BOLD}) {
                 e.remove(k);
             }
             e.apply();

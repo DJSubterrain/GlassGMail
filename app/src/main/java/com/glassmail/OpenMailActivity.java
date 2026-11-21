@@ -32,10 +32,11 @@ public class OpenMailActivity extends Activity {
             }
             return;
         }
-        Uri uri = Uri.parse("https://mail.google.com/mail/u/" + Uri.encode(email, "@") + "/#all/" + thread);
-        boolean browser = Prefs.get(this).getInt(Prefs.KEY_OPEN, 0) == 1;
+        int mode = Prefs.get(this).getInt(Prefs.KEY_OPEN, Prefs.DEF_OPEN);
+        String account = mode == 2 ? Uri.encode(email, "@") : "0";
+        Uri uri = Uri.parse("https://mail.google.com/mail/u/" + account + "/#all/" + thread);
         try {
-            if (browser) {
+            if (mode == 1) {
                 Intent b = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER);
                 b.setData(uri);
                 startActivity(b);
