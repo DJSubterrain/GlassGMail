@@ -35,6 +35,7 @@ final class ImapClient implements Closeable {
         long date;
         boolean unread;
         boolean attachment;
+        String thread = "";   // Gmail conversation id, in hex (what Gmail's web addresses use)
     }
 
     private static final class Untagged {
@@ -195,7 +196,7 @@ final class ImapClient implements Closeable {
             }
             set.append(u);
         }
-        command("UID FETCH " + set + " (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE "
+        command("UID FETCH " + set + " (UID FLAGS X-GM-THRID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE "
                 + "CONTENT-TYPE CONTENT-TRANSFER-ENCODING)] BODY.PEEK[TEXT]<0.6000>)");
         List<Mail> mails = new ArrayList<>();
         for (Untagged u : lastUntagged) {
@@ -230,6 +231,7 @@ final class ImapClient implements Closeable {
     }
 
     private static final Pattern UID = Pattern.compile("\\bUID (\\d+)");
+    private static final Pattern THREAD = Pattern.compile("\\bX-GM-THRID (\\d+)");
     private static final Pattern FLAGS = Pattern.compile("\\bFLAGS \\(([^)]*)\\)");
 
     private static Mail parseFetch(Untagged u, String myAddress, int previewChars) {
@@ -243,6 +245,10 @@ final class ImapClient implements Closeable {
         }
         Mail mail = new Mail();
         mail.uid = Long.parseLong(um.group(1));
+        Matcher tm = THREAD.matcher(meta);
+        if (tm.find()) {
+            mail.thread = new java.math.BigInteger(tm.group(1)).toString(16);
+        }
         Matcher fm = FLAGS.matcher(meta);
         mail.unread = !(fm.find() && fm.group(1).contains("\\Seen"));
         Map<String, String> head = new java.util.HashMap<>();
@@ -256,9 +262,12 @@ final class ImapClient implements Closeable {
             }
         }
         mail.from = MailParser.sender(headerText(head.get("from")), myAddress);
-        mail.subject = MailParser.decodeWords(headerText(head.get("subject"))).trim();
+        mail.subject = MailParser.maskLinks(MailParser.decodeWords(headerText(head.get("subject"))).trim());
         mail.date = MailParser.date(head.get("date"));
-        mail.preview = MailParser.preview(head, body, previewChars);
+        mail.preview = MailParser.maskLinks(MailParser.preview(head, body, previewChars * 2));
+        if (mail.preview.length() > previewChars) {
+            mail.preview = mail.preview.substring(0, previewChars);
+        }
         return mail;
     }
 

@@ -1,35 +1,43 @@
 package com.glassmail;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.util.TypedValue;
 import android.view.View;
 
 /** Shows roughly how the widget will look, over a colourful backdrop, using the real glass drawing code. */
 final class PreviewView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float density;
+    private final SharedPreferences source;
 
     private static final String[][] SAMPLE = {
             {"John Smith", "09:41", "Dinner on Friday?", "Booked a table for eight, see you there"},
             {"Parcel tracking", "Yesterday", "Your parcel is on its way", "Expected between 2pm and 5pm today"},
-            {"me", "20 Nov", "Photos from the weekend", "Here are the ones that turned out well"}};
+            {"me", "20 Nov", "Photos from the weekend", "Here are the ones that turned out well, Link"}};
 
-    PreviewView(Context c) {
+    PreviewView(Context c, SharedPreferences source) {
         super(c);
+        this.source = source;
         density = c.getResources().getDisplayMetrics().density;
+    }
+
+    private float sp(float v) {
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, getResources().getDisplayMetrics());
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         float w = getWidth();
         float h = getHeight();
-        Prefs.Look look = Prefs.Look.load(Prefs.get(getContext()));
+        Prefs.Look look = Prefs.Look.load(source);
 
         paint.setShader(new LinearGradient(0, 0, w, h,
                 new int[]{0xFF1E5AA8, 0xFF2E8B3A, 0xFFB8A21A, 0xFFB03A1E, 0xFF7A1F8F},
@@ -43,27 +51,44 @@ final class PreviewView extends View {
         canvas.save();
         canvas.translate(left, m);
         GlassPainter.drawPanel(canvas, pw, h - 2 * m, look.radiusDp * density, 1.3f * density, look);
+        canvas.clipRect(0, 0, pw, h - 2 * m);
         drawContent(canvas, pw, h - 2 * m, look);
         canvas.restore();
     }
 
     private void drawContent(Canvas canvas, float w, float h, Prefs.Look look) {
-        float k = look.textSize / 100f;
         float pad = 12 * density;
         paint.setStyle(Paint.Style.FILL);
 
-        paint.setColor(look.text);
-        paint.setTextSize(18 * density * k);
+        paint.setColor(look.hdrCol);
         paint.setTypeface(Typeface.DEFAULT);
-        canvas.drawText(look.boxName, pad + 4 * density, pad + 20 * density * k, paint);
+        paint.setTextSize(sp(look.hdrSize));
+        canvas.drawText(look.boxName, pad + 4 * density, pad + 10 * density + sp(look.hdrSize) * 0.5f, paint);
 
         RectF pill = new RectF(w - pad - 46 * density, pad, w - pad, pad + 32 * density);
         paint.setColor(GlassPainter.withAlpha(look.rowTint, Math.max(look.rowAlpha, 12) / 100f));
         canvas.drawRoundRect(pill, 16 * density, 16 * density, paint);
+        // a small pencil in the pill
+        paint.setColor(look.hdrCol);
+        paint.setStrokeWidth(2.2f * density);
+        paint.setStyle(Paint.Style.STROKE);
+        float cx = pill.centerX();
+        float cy = pill.centerY();
+        canvas.drawLine(cx - 6 * density, cy + 6 * density, cx + 5 * density, cy - 5 * density, paint);
+        paint.setStyle(Paint.Style.FILL);
+        Path tip = new Path();
+        tip.moveTo(cx - 8 * density, cy + 8 * density);
+        tip.lineTo(cx - 7 * density, cy + 4 * density);
+        tip.lineTo(cx - 4 * density, cy + 7 * density);
+        tip.close();
+        canvas.drawPath(tip, paint);
 
-        float y = pad + 42 * density;
-        float rowH = 64 * density * Math.max(0.9f, k);
+        float y = pad + 44 * density;
         for (String[] row : SAMPLE) {
+            float sS = sp(look.senderSize);
+            float sJ = sp(look.subjectSize);
+            float sP = sp(look.previewSize);
+            float rowH = 18 * density + sS * 1.2f + sJ * 1.25f + (look.preview ? sP * 1.25f : 0);
             if (y + rowH > h - 4 * density) {
                 break;
             }
@@ -72,21 +97,31 @@ final class PreviewView extends View {
             canvas.drawRoundRect(r, 14 * density, 14 * density, paint);
 
             boolean unread = row == SAMPLE[0] || row == SAMPLE[1];
+            float x = r.left + 12 * density;
+            float base = r.top + 9 * density + sS;
             paint.setTypeface(unread ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-            paint.setColor(look.text);
-            paint.setTextSize(15 * density * k);
-            canvas.drawText(row[0], r.left + 10 * density, r.top + 20 * density * k, paint);
-            paint.setTextSize(14 * density * k);
-            canvas.drawText(row[2], r.left + 10 * density, r.top + 38 * density * k, paint);
+            paint.setColor(look.senderCol);
+            paint.setTextSize(sS);
+            canvas.drawText(row[0], x, base, paint);
 
             paint.setTypeface(Typeface.DEFAULT);
-            paint.setColor(GlassPainter.withAlpha(look.text, 0.72f));
-            paint.setTextSize(11 * density * k);
+            paint.setColor(look.dateCol);
+            paint.setTextSize(sp(look.dateSize));
             float dw = paint.measureText(row[1]);
-            canvas.drawText(row[1], r.right - 10 * density - dw, r.top + 19 * density * k, paint);
+            canvas.drawText(row[1], r.right - 12 * density - dw, base, paint);
+
+            base += sJ * 1.2f;
+            paint.setTypeface(unread ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            paint.setColor(look.subjectCol);
+            paint.setTextSize(sJ);
+            canvas.drawText(row[2], x, base, paint);
+
             if (look.preview) {
-                paint.setTextSize(12.5f * density * k);
-                canvas.drawText(row[3], r.left + 10 * density, r.top + 55 * density * k, paint);
+                base += sP * 1.25f;
+                paint.setTypeface(Typeface.DEFAULT);
+                paint.setColor(look.previewCol);
+                paint.setTextSize(sP);
+                canvas.drawText(row[3], x, base, paint);
             }
             y += rowH + 6 * density;
         }

@@ -126,6 +126,19 @@ final class MailParser {
         return 0;
     }
 
+    private static final Pattern URL = Pattern.compile("<?(?:https?://|www\\.)[^\\s<>\"')\\]]+>?",
+            Pattern.CASE_INSENSITIVE);
+
+    /** Replaces web addresses with the word "Link" (one "Link" for a run of them). */
+    static String maskLinks(String s) {
+        if (s == null || s.isEmpty()) {
+            return s == null ? "" : s;
+        }
+        String t = URL.matcher(s).replaceAll("\u0001");
+        t = t.replaceAll("\u0001(?:\\s+\u0001)+", "\u0001");
+        return t.replace("\u0001", "Link");
+    }
+
     // ---- bodies -----------------------------------------------------------------------------------
 
     /** A short plain-text preview from a (possibly cut-off) message body. */

@@ -8,11 +8,13 @@ final class Prefs {
     private Prefs() { }
 
     static final String FILE = "glassmail";
+    static final String DRAFT_FILE = "glassmail_draft";
 
     static final String KEY_EMAIL = "email";
     static final String KEY_BOX = "box";
     static final String KEY_COUNT = "count";
     static final String KEY_INTERVAL = "interval";
+    static final String KEY_OPEN = "open";
     static final String KEY_PREVIEW = "preview";
     static final String KEY_TINT = "tint";
     static final String KEY_PANEL_ALPHA = "panel_alpha";
@@ -21,8 +23,26 @@ final class Prefs {
     static final String KEY_RADIUS = "radius";
     static final String KEY_SHEEN = "sheen";
     static final String KEY_EDGE = "edge";
+
+    /** The old single text colour; still used as the starting colour for header, sender and subject. */
     static final String KEY_TEXT = "text";
-    static final String KEY_TEXT_SIZE = "text_size";
+    static final String KEY_HDR_COL = "hdr_col";
+    static final String KEY_HDR_SIZE = "hdr_size";
+    static final String KEY_SENDER_COL = "sender_col";
+    static final String KEY_SENDER_SIZE = "sender_size";
+    static final String KEY_SUBJECT_COL = "subject_col";
+    static final String KEY_SUBJECT_SIZE = "subject_size";
+    static final String KEY_PREVIEW_COL = "preview_col";
+    static final String KEY_PREVIEW_SIZE = "preview_size";
+    static final String KEY_DATE_COL = "date_col";
+    static final String KEY_DATE_SIZE = "date_size";
+
+    /** Every setting that goes through the Save button (not the account itself). */
+    static final String[] SAVED_KEYS = {
+            KEY_BOX, KEY_COUNT, KEY_INTERVAL, KEY_OPEN, KEY_PREVIEW, KEY_TINT, KEY_PANEL_ALPHA, KEY_ROW_TINT,
+            KEY_ROW_ALPHA, KEY_RADIUS, KEY_SHEEN, KEY_EDGE, KEY_TEXT, KEY_HDR_COL, KEY_HDR_SIZE, KEY_SENDER_COL,
+            KEY_SENDER_SIZE, KEY_SUBJECT_COL, KEY_SUBJECT_SIZE, KEY_PREVIEW_COL, KEY_PREVIEW_SIZE, KEY_DATE_COL,
+            KEY_DATE_SIZE};
 
     /** Mailbox choices: shown name, and the IMAP search that picks them. */
     static final String[] BOX_NAMES = {"Primary", "Social", "Promotions", "Updates", "Inbox", "Unread", "Starred"};
@@ -32,12 +52,19 @@ final class Prefs {
             "ALL", "UNSEEN", "FLAGGED"};
 
     static final int[] INTERVALS = {15, 30, 60, 120, 240};
+    static final String[] OPEN_NAMES = {"Gmail app", "Web browser"};
 
     static final int MIN_COUNT = 5;
     static final int MAX_COUNT = 30;
 
+    static final int DEF_SOFT = 0xFFE6E6E6;
+
     static SharedPreferences get(Context c) {
         return c.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
+    }
+
+    static SharedPreferences draft(Context c) {
+        return c.getApplicationContext().getSharedPreferences(DRAFT_FILE, Context.MODE_PRIVATE);
     }
 
     static int clamp(int v, int lo, int hi) {
@@ -53,8 +80,8 @@ final class Prefs {
         int radiusDp;       // 0-40
         int sheen;          // 0-100
         int edge;           // 0-100
-        int text;
-        int textSize;       // percent, 70-150
+        int hdrCol, senderCol, subjectCol, previewCol, dateCol;
+        int hdrSize, senderSize, subjectSize, previewSize, dateSize;   // sp
         boolean preview;
         String boxName;
 
@@ -67,8 +94,17 @@ final class Prefs {
             l.radiusDp = clamp(p.getInt(KEY_RADIUS, 28), 0, 40);
             l.sheen = clamp(p.getInt(KEY_SHEEN, 40), 0, 100);
             l.edge = clamp(p.getInt(KEY_EDGE, 50), 0, 100);
-            l.text = p.getInt(KEY_TEXT, 0xFFFFFFFF);
-            l.textSize = clamp(p.getInt(KEY_TEXT_SIZE, 100), 70, 150);
+            int legacy = p.getInt(KEY_TEXT, 0xFFFFFFFF);
+            l.hdrCol = p.getInt(KEY_HDR_COL, legacy) | 0xFF000000;
+            l.senderCol = p.getInt(KEY_SENDER_COL, legacy) | 0xFF000000;
+            l.subjectCol = p.getInt(KEY_SUBJECT_COL, legacy) | 0xFF000000;
+            l.previewCol = p.getInt(KEY_PREVIEW_COL, DEF_SOFT) | 0xFF000000;
+            l.dateCol = p.getInt(KEY_DATE_COL, DEF_SOFT) | 0xFF000000;
+            l.hdrSize = clamp(p.getInt(KEY_HDR_SIZE, 20), 10, 32);
+            l.senderSize = clamp(p.getInt(KEY_SENDER_SIZE, 16), 8, 28);
+            l.subjectSize = clamp(p.getInt(KEY_SUBJECT_SIZE, 14), 8, 28);
+            l.previewSize = clamp(p.getInt(KEY_PREVIEW_SIZE, 13), 8, 24);
+            l.dateSize = clamp(p.getInt(KEY_DATE_SIZE, 12), 8, 20);
             l.preview = p.getBoolean(KEY_PREVIEW, true);
             int box = clamp(p.getInt(KEY_BOX, 0), 0, BOX_NAMES.length - 1);
             l.boxName = BOX_NAMES[box];

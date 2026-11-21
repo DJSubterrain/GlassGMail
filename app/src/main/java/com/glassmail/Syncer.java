@@ -14,6 +14,46 @@ final class Syncer {
 
     private static final ExecutorService POOL = Executors.newSingleThreadExecutor();
 
+    private static volatile boolean busy;
+
+    /** True while a refresh asked for with the widget's arrow is under way (the arrow spins). */
+    static boolean isBusy() {
+        return busy;
+    }
+
+    static void setBusy(boolean b) {
+        busy = b;
+    }
+
+    /**
+     * A refresh the person asked for: the arrow spins until it is done, and for at least a moment so the
+     * tap always visibly does something.
+     */
+    static void asyncManual(Context c, Runnable after) {
+        final Context app = c.getApplicationContext();
+        busy = true;
+        POOL.execute(() -> {
+            long start = System.currentTimeMillis();
+            try {
+                run(app);
+            } finally {
+                long left = 1100 - (System.currentTimeMillis() - start);
+                if (left > 0) {
+                    try {
+                        Thread.sleep(left);
+                    } catch (InterruptedException ignored) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+                busy = false;
+                MailWidget.refreshAll(app);
+                if (after != null) {
+                    after.run();
+                }
+            }
+        });
+    }
+
     interface Done {
         void finished(String error, int count);
     }

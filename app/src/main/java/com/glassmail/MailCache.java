@@ -38,6 +38,7 @@ final class MailCache {
                 o.put("date", m.date);
                 o.put("unread", m.unread);
                 o.put("att", m.attachment);
+                o.put("thr", m.thread);
                 arr.put(o);
             }
             root.put("mails", arr);
@@ -87,6 +88,7 @@ final class MailCache {
                 m.date = o.optLong("date");
                 m.unread = o.optBoolean("unread");
                 m.attachment = o.optBoolean("att");
+                m.thread = o.optString("thr");
                 s.mails.add(m);
             }
         } catch (java.io.IOException | JSONException ignored) {

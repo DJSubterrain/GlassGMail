@@ -6,8 +6,10 @@ A home-screen widget that shows your Gmail inbox on a see-through, tintable "gla
 - Reads your inbox over IMAP (`imap.gmail.com`) using a Google **app password**; no Google Cloud setup.
 - Shows Primary, Social, Promotions, Updates, the whole inbox, Unread or Starred mail.
 - Each row: sender ("me" for your own), date/time, subject, a line of preview text, paperclip for attachments; unread is bold.
+- Tap an email to open that exact conversation (Gmail app, or the web browser if you prefer); links in subjects and previews are shown as "Link".
+- Colour and size for the header, sender, subject, preview and date. A Save button applies changes; the refresh arrow spins while it works.
 - Glass look settings with a live preview: panel tint and opacity, email-card tint and opacity, corner roundness, glass sheen, edge highlight, text colour and size.
-- Tap an email or the title to open Gmail, the pencil to compose, the circular arrow to refresh, the envelope icon for these settings.
+- The pencil composes, the circular arrow refreshes, the cog opens these settings, the envelope and the title open Gmail.
 
 ## Setting up
 1. Turn on 2-Step Verification for your Google account.

@@ -61,29 +61,30 @@ public class MailListService extends RemoteViewsService {
                 return rv;
             }
             ImapClient.Mail m = mails.get(position);
-            float k = look.textSize / 100f;
-            int text = look.text;
-            int soft = GlassPainter.withAlpha(text, 0.72f);
+            String subject = MailParser.maskLinks(m.subject);
+            String preview = MailParser.maskLinks(m.preview);
 
             rv.setInt(R.id.row_bg, "setColorFilter", look.rowTint | 0xFF000000);
             rv.setInt(R.id.row_bg, "setImageAlpha", Math.round(look.rowAlpha * 2.55f));
 
             rv.setTextViewText(R.id.row_sender, styled(m.from.isEmpty() ? "(unknown)" : m.from, m.unread));
             rv.setTextViewText(R.id.row_date, formatDate(m.date));
-            rv.setTextViewText(R.id.row_subject, styled(m.subject.isEmpty() ? "(no subject)" : m.subject, m.unread));
-            rv.setTextViewText(R.id.row_preview, m.preview);
-            rv.setTextColor(R.id.row_sender, text);
-            rv.setTextColor(R.id.row_subject, text);
-            rv.setTextColor(R.id.row_date, soft);
-            rv.setTextColor(R.id.row_preview, soft);
-            rv.setTextViewTextSize(R.id.row_sender, TypedValue.COMPLEX_UNIT_SP, 16f * k);
-            rv.setTextViewTextSize(R.id.row_subject, TypedValue.COMPLEX_UNIT_SP, 14f * k);
-            rv.setTextViewTextSize(R.id.row_date, TypedValue.COMPLEX_UNIT_SP, 12f * k);
-            rv.setTextViewTextSize(R.id.row_preview, TypedValue.COMPLEX_UNIT_SP, 13f * k);
-            rv.setViewVisibility(R.id.row_preview, look.preview && !m.preview.isEmpty() ? View.VISIBLE : View.GONE);
+            rv.setTextViewText(R.id.row_subject, styled(subject.isEmpty() ? "(no subject)" : subject, m.unread));
+            rv.setTextViewText(R.id.row_preview, preview);
+            rv.setTextColor(R.id.row_sender, look.senderCol);
+            rv.setTextColor(R.id.row_subject, look.subjectCol);
+            rv.setTextColor(R.id.row_date, look.dateCol);
+            rv.setTextColor(R.id.row_preview, look.previewCol);
+            rv.setTextViewTextSize(R.id.row_sender, TypedValue.COMPLEX_UNIT_SP, look.senderSize);
+            rv.setTextViewTextSize(R.id.row_subject, TypedValue.COMPLEX_UNIT_SP, look.subjectSize);
+            rv.setTextViewTextSize(R.id.row_date, TypedValue.COMPLEX_UNIT_SP, look.dateSize);
+            rv.setTextViewTextSize(R.id.row_preview, TypedValue.COMPLEX_UNIT_SP, look.previewSize);
+            rv.setViewVisibility(R.id.row_preview, look.preview && !preview.isEmpty() ? View.VISIBLE : View.GONE);
             rv.setViewVisibility(R.id.row_attach, m.attachment ? View.VISIBLE : View.GONE);
-            rv.setInt(R.id.row_attach, "setColorFilter", soft);
-            rv.setOnClickFillInIntent(R.id.row_root, new Intent());
+            rv.setInt(R.id.row_attach, "setColorFilter", look.dateCol);
+            Intent fill = new Intent();
+            fill.putExtra(OpenMailActivity.EXTRA_THREAD, m.thread);
+            rv.setOnClickFillInIntent(R.id.row_root, fill);
             return rv;
         }
 
