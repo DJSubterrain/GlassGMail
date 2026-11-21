@@ -38,6 +38,14 @@ public class SettingsActivity extends Activity {
     private final Runnable redraw = () -> MailWidget.refreshAll(this);
     private final Runnable resync = () -> Syncer.async(this, null);
     private boolean building;
+    private boolean configuring;
+
+    /** Tells Android the widget is ready (it only appears once this screen closes) and draws it. */
+    private void finishConfiguring() {
+        MailWidget.refreshAll(this);
+        Syncer.async(this, null);
+        finish();
+    }
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
@@ -52,6 +60,13 @@ public class SettingsActivity extends Activity {
         int widgetId = getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
             setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId));
+            configuring = true;
+            // Already signed in: nothing to ask, so finish and let the widget be added. (The settings can
+            // be opened any time from the envelope icon on the widget or from the app icon.)
+            if (!prefs.getString(Prefs.KEY_EMAIL, "").isEmpty() && !Vault.load(this).isEmpty()) {
+                finishConfiguring();
+                return;
+            }
         }
 
         LinearLayout outer = new LinearLayout(this);
@@ -230,6 +245,11 @@ public class SettingsActivity extends Activity {
     // ---- sections -------------------------------------------------------------------------------
 
     private void buildAccount() {
+        if (configuring) {
+            Button add = button("Add widget to home screen", v -> finishConfiguring());
+            add.setTypeface(null, android.graphics.Typeface.BOLD);
+            note("Sign in below first for the widget to show your emails, or add it now and sign in later.");
+        }
         heading("Your Gmail account");
         note("Glass Mail reads your inbox over IMAP using a Google app password, so it never sees your real "
                 + "Google password. You need 2-Step Verification switched on for your Google account, then "
