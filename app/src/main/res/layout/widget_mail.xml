@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/panel_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="8dp"
+            android:paddingRight="2dp">
+
+            <ImageView
+                android:id="@+id/hdr_icon"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:contentDescription="Glass Mail settings"
+                android:padding="3dp"
+                android:src="@drawable/ic_mail" />
+
+            <TextView
+                android:id="@+id/hdr_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="12dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:textSize="20sp" />
+
+            <ImageView
+                android:id="@+id/hdr_refresh"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Refresh"
+                android:padding="10dp"
+                android:src="@drawable/ic_refresh" />
+
+            <FrameLayout
+                android:id="@+id/hdr_compose"
+                android:layout_width="56dp"
+                android:layout_height="40dp"
+                android:layout_marginLeft="4dp">
+
+                <ImageView
+                    android:id="@+id/compose_bg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/pill_bg" />
+
+                <ImageView
+                    android:id="@+id/compose_icon"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Compose"
+                    android:src="@drawable/ic_edit" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <ListView
+                android:id="@+id/list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="6dp"
+                android:scrollbars="none" />
+
+            <TextView
+                android:id="@+id/empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:padding="16dp" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

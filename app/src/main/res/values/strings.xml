@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Glass Mail</string>
+    <string name="widget_description">Your Gmail inbox on a see-through glass panel.</string>
+</resources>
