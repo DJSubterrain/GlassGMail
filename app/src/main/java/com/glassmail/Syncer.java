@@ -6,6 +6,9 @@ import android.content.SharedPreferences;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.Executors;
 
 /** Downloads the newest emails and tells the widget. */
@@ -32,26 +35,48 @@ final class Syncer {
     static void asyncManual(Context c, Runnable after) {
         final Context app = c.getApplicationContext();
         busy = true;
-        POOL.execute(() -> {
+        // Its own thread, so the spinner can always be switched off, whatever the download is doing.
+        new Thread(() -> {
             long start = System.currentTimeMillis();
+            String result;
             try {
-                run(app);
-            } finally {
-                long left = 1100 - (System.currentTimeMillis() - start);
-                if (left > 0) {
-                    try {
-                        Thread.sleep(left);
-                    } catch (InterruptedException ignored) {
-                        Thread.currentThread().interrupt();
-                    }
+                Future<String> job = POOL.submit(() -> run(app));
+                try {
+                    String error = job.get(25, TimeUnit.SECONDS);
+                    result = error.isEmpty() ? "OK" : error;
+                } catch (TimeoutException e) {
+                    result = "Gmail did not answer within 25 seconds.";
+                    MailCache.saveError(app, result);
+                } catch (Exception e) {
+                    result = "Error: " + e;
+                    CrashLog.record(app, "refresh error", e);
                 }
-                busy = false;
-                MailWidget.refreshAll(app);
-                if (after != null) {
-                    after.run();
+            } catch (Throwable t) {
+                result = "Error: " + t;
+                CrashLog.record(app, "refresh error", t);
+            }
+            long left = 1100 - (System.currentTimeMillis() - start);
+            if (left > 0) {
+                try {
+                    Thread.sleep(left);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
                 }
             }
-        });
+            busy = false;
+            Prefs.get(app).edit().putString("last_run", new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
+                    .format(new java.util.Date()) + ", took " + (System.currentTimeMillis() - start) + " ms: " + result).apply();
+            MailWidget.refreshAll(app);
+            try {
+                Thread.sleep(800);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            MailWidget.refreshAll(app);   // a second redraw, in case the first was dropped
+            if (after != null) {
+                after.run();
+            }
+        }, "glassmail-refresh").start();
     }
 
     interface Done {

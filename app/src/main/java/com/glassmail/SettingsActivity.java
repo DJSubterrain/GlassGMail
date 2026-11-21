@@ -576,6 +576,39 @@ public class SettingsActivity extends Activity {
             });
         }
 
+        note("Last widget refresh: " + real.getString("last_run", "none yet"));
+
+        heading("Email link test");
+        note("Shows the web addresses Glass Mail would use for your newest email. Copy one and paste it into a "
+                + "browser on a computer where you're signed in to Gmail. If it opens the right email there, the "
+                + "address is correct and the phone's browser is what ignores it.");
+        MailCache.Snapshot snap = MailCache.load(this);
+        final String account = real.getString(Prefs.KEY_EMAIL, "");
+        if (snap.mails.isEmpty() || snap.mails.get(0).thread.isEmpty() || account.isEmpty()) {
+            note("No email loaded yet.");
+        } else {
+            final String th = snap.mails.get(0).thread;
+            final String[] links = {
+                    "https://mail.google.com/mail/u/0/#all/" + th,
+                    "https://mail.google.com/mail/u/0/?ui=2&view=pt&search=all&th=" + th,
+                    "https://mail.google.com/mail/u/0/h/?&v=c&th=" + th};
+            final String[] names = {"Standard", "Print view", "Basic view"};
+            for (int i = 0; i < links.length; i++) {
+                TextView t = note(names[i] + ": " + links[i]);
+                t.setTextSize(11);
+                t.setTextIsSelectable(true);
+                final String link = links[i];
+                final String name = names[i];
+                button("Copy the " + name.toLowerCase() + " link", v -> {
+                    android.content.ClipboardManager cm =
+                            (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Gmail link", link));
+                    Toast.makeText(this, "Link copied.", Toast.LENGTH_SHORT).show();
+                });
+            }
+            note("Newest email: \"" + snap.mails.get(0).subject + "\" from " + snap.mails.get(0).from);
+        }
+
         heading("Privacy");
         note("Your app password is stored encrypted on this phone only. Emails are downloaded to a small cache on "
                 + "this phone for the widget to draw. Nothing is sent anywhere except to Gmail itself. You can "
