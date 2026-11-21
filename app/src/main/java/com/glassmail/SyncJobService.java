@@ -18,11 +18,16 @@ public class SyncJobService extends JobService {
         }
         int idx = Prefs.clamp(Prefs.get(c).getInt(Prefs.KEY_INTERVAL, 1), 0, Prefs.INTERVALS.length - 1);
         long ms = Prefs.INTERVALS[idx] * 60_000L;
-        js.schedule(new JobInfo.Builder(JOB_ID, new ComponentName(c, SyncJobService.class))
-                .setPeriodic(ms)
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPersisted(true)
-                .build());
+        try {
+            js.schedule(new JobInfo.Builder(JOB_ID, new ComponentName(c, SyncJobService.class))
+                    .setPeriodic(ms)
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setPersisted(true)
+                    .build());
+        } catch (RuntimeException e) {
+            // Background refresh is a nicety; the refresh arrow and opening the widget still work.
+            CrashLog.record(c, "could not schedule background refresh", e);
+        }
     }
 
     static void cancel(Context c) {
