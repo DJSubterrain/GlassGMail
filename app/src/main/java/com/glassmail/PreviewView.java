@@ -16,7 +16,7 @@ final class PreviewView extends View {
     private final float density;
 
     private static final String[][] SAMPLE = {
-            {"Billy Reynolds", "09:41", "Dinner on Friday?", "Booked a table for eight, see you there"},
+            {"John Smith", "09:41", "Dinner on Friday?", "Booked a table for eight, see you there"},
             {"Parcel tracking", "Yesterday", "Your parcel is on its way", "Expected between 2pm and 5pm today"},
             {"me", "20 Nov", "Photos from the weekend", "Here are the ones that turned out well"}};
 
