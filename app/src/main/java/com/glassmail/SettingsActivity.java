@@ -494,10 +494,10 @@ public class SettingsActivity extends Activity {
 
         heading("When you tap an email");
         spinner(Prefs.OPEN_NAMES, Prefs.KEY_OPEN, Prefs.DEF_OPEN);
-        note("Gmail's mobile website tends to drop the email's address and land on your inbox. \"Basic view\" and "
-                + "\"print view\" put the address where it survives, so try those first (one of them should open "
-                + "the exact email; you may need to sign in once). The two \"Gmail app\" choices ask the Gmail app "
-                + "instead, which crashes on some phones.");
+        note("\"Print view\" opens the exact email in your browser. Your phone shows a print dialog over it: tap "
+                + "Cancel and the email is there to read. (Gmail's normal page can't be linked to an email from a "
+                + "phone browser.) The \"Gmail app\" choices ask the Gmail app to open the email; on some phones "
+                + "that crashes Gmail. \"Just open Gmail\" opens Gmail's inbox and nothing else.");
     }
 
     private void buildLook() {
