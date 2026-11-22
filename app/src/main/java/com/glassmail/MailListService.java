@@ -82,9 +82,26 @@ public class MailListService extends RemoteViewsService {
             rv.setViewVisibility(R.id.row_preview, look.preview && !preview.isEmpty() ? View.VISIBLE : View.GONE);
             rv.setViewVisibility(R.id.row_attach, m.attachment ? View.VISIBLE : View.GONE);
             rv.setInt(R.id.row_attach, "setColorFilter", look.dateCol);
-            Intent fill = new Intent();
-            fill.putExtra(OpenMailActivity.EXTRA_THREAD, m.thread);
-            rv.setOnClickFillInIntent(R.id.row_root, fill);
+            // Unread emails can glow and/or lift off the panel.
+            boolean glow = m.unread && (look.hlStyle & Prefs.HL_GLOW) != 0 && look.hlStrength > 0;
+            boolean lift = m.unread && (look.hlStyle & Prefs.HL_LIFT) != 0 && look.hlStrength > 0;
+            int alpha = Math.round(look.hlStrength * 2.55f);
+            rv.setViewVisibility(R.id.row_glow, glow ? View.VISIBLE : View.GONE);
+            rv.setViewVisibility(R.id.row_shadow, lift ? View.VISIBLE : View.GONE);
+            rv.setViewVisibility(R.id.row_edge, glow || lift ? View.VISIBLE : View.GONE);
+            if (glow) {
+                rv.setInt(R.id.row_glow, "setColorFilter", look.hlCol);
+                rv.setInt(R.id.row_glow, "setImageAlpha", alpha);
+            }
+            if (lift) {
+                rv.setInt(R.id.row_shadow, "setColorFilter", 0xFF000000);
+                rv.setInt(R.id.row_shadow, "setImageAlpha", alpha);
+            }
+            if (glow || lift) {
+                rv.setInt(R.id.row_edge, "setColorFilter", glow ? look.hlCol : 0xFFFFFFFF);
+                rv.setInt(R.id.row_edge, "setImageAlpha", Math.round(alpha * 0.9f));
+            }
+            rv.setOnClickFillInIntent(R.id.row_root, new Intent());
             return rv;
         }
 

@@ -151,9 +151,8 @@ public class MailWidget extends AppWidgetProvider {
 
         int imm = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
         int mut = PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
-        // Tapping an email: our invisible OpenMailActivity gets the conversation id from the row.
-        Intent open = new Intent(c, OpenMailActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        rv.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(c, 0, open, mut));
+        // Tapping an email opens the Gmail app on your inbox.
+        rv.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(c, 0, gmailIntent(c), mut));
         rv.setOnClickPendingIntent(R.id.hdr_title, PendingIntent.getActivity(c, 1, gmailIntent(c), imm));
         rv.setOnClickPendingIntent(R.id.hdr_icon, PendingIntent.getActivity(c, 5, gmailIntent(c), imm));
         Intent settings = new Intent(c, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

@@ -46,14 +46,6 @@
                 android:resource="@xml/mail_widget_info" />
         </receiver>
 
-        <activity
-            android:name=".OpenMailActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
         <service
             android:name=".MailListService"
             android:exported="false"

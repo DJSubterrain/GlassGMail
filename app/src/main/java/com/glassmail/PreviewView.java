@@ -55,6 +55,20 @@ final class PreviewView extends View {
         canvas.restore();
     }
 
+    /** The same stacked-rounded-rectangles halo the widget rows use (5 steps, 1 dp apart). */
+    private void drawHalo(Canvas canvas, RectF card, int colour, float layerAlpha, boolean shadow) {
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(GlassPainter.withAlpha(colour, Math.min(1f, layerAlpha)));
+        for (int k = 0; k < 5; k++) {
+            float left = card.left - (5 - (shadow ? k + 1 : k)) * density;
+            float right = card.right + (5 - (shadow ? k + 1 : k)) * density;
+            float top = card.top - (5 - (shadow ? k + 2 : k)) * density;
+            float bottom = card.bottom + (5 - (shadow ? Math.max(k - 2, 0) : k)) * density;
+            float rad = (19 - k) * density;
+            canvas.drawRoundRect(new RectF(left, top, right, bottom), rad, rad, paint);
+        }
+    }
+
     private void setFace(int style, boolean extraBold) {
         paint.setTypeface(TextStyles.typeface(style, extraBold));
         paint.setUnderlineText((style & Prefs.STYLE_UNDERLINE) != 0);
@@ -98,10 +112,27 @@ final class PreviewView extends View {
                 break;
             }
             RectF r = new RectF(pad, y, w - pad, y + rowH);
+            boolean unread = row == SAMPLE[0] || row == SAMPLE[1];
+            boolean glow = unread && (look.hlStyle & Prefs.HL_GLOW) != 0 && look.hlStrength > 0;
+            boolean lift = unread && (look.hlStyle & Prefs.HL_LIFT) != 0 && look.hlStrength > 0;
+            float strength = look.hlStrength / 100f;
+            if (lift) {
+                drawHalo(canvas, r, 0xFF000000, 0.22f * strength, true);
+            }
+            if (glow) {
+                drawHalo(canvas, r, look.hlCol, 0.30f * strength, false);
+            }
+            paint.setStyle(Paint.Style.FILL);
             paint.setColor(GlassPainter.withAlpha(look.rowTint, look.rowAlpha / 100f));
             canvas.drawRoundRect(r, 14 * density, 14 * density, paint);
+            if (glow || lift) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(1.2f * density);
+                paint.setColor(GlassPainter.withAlpha(glow ? look.hlCol : 0xFFFFFFFF, 0.9f * strength));
+                canvas.drawRoundRect(r, 14 * density, 14 * density, paint);
+                paint.setStyle(Paint.Style.FILL);
+            }
 
-            boolean unread = row == SAMPLE[0] || row == SAMPLE[1];
             float x = r.left + 12 * density;
             float base = r.top + 9 * density + sS;
             boolean boldUnread = unread && look.unreadBold;

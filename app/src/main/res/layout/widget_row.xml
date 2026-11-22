@@ -5,16 +5,46 @@
     android:layout_height="wrap_content">
 
     <ImageView
-        android:id="@+id/row_bg"
+        android:id="@+id/row_glow"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
+        android:src="@drawable/row_glow"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/row_shadow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/row_shadow"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/row_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="5dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
         android:src="@drawable/row_bg" />
+
+    <ImageView
+        android:id="@+id/row_edge"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="5dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/row_edge"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_margin="5dp"
         android:orientation="vertical"
         android:paddingBottom="9dp"
         android:paddingLeft="14dp"

@@ -99,6 +99,7 @@ public class SettingsActivity extends Activity {
         buildAccount();
         buildMail();
         buildLook();
+        buildUnread();
         buildText();
         buildAbout();
         building = false;
@@ -491,13 +492,6 @@ public class SettingsActivity extends Activity {
         });
         page.addView(pv);
         note("Web addresses in subjects and previews are shown as \"Link\".");
-
-        heading("When you tap an email");
-        spinner(Prefs.OPEN_NAMES, Prefs.KEY_OPEN, Prefs.DEF_OPEN);
-        note("\"Gmail app, direct\" opens the exact email in the Gmail app, the same way Gmail's own widget does. If "
-                + "Gmail won't take it, Glass Mail falls back to the print view. \"Print view\" opens the email in "
-                + "your browser behind a print dialog: tap Cancel and the email is there to read. \"Just open "
-                + "Gmail\" opens your inbox and nothing else.");
     }
 
     private void buildLook() {
@@ -511,6 +505,15 @@ public class SettingsActivity extends Activity {
         slider("Corner roundness: %d dp", Prefs.KEY_RADIUS, 0, 40, 28);
         slider("Glass sheen: %d%%", Prefs.KEY_SHEEN, 0, 100, 40);
         slider("Edge highlight: %d%%", Prefs.KEY_EDGE, 0, 100, 50);
+    }
+
+    private void buildUnread() {
+        heading("Unread emails");
+        note("Unread emails can stand out with a glow around them, or a shadow underneath that makes them look "
+                + "raised off the panel. They are also bold unless you turn that off under Text.");
+        spinner(Prefs.HL_NAMES, Prefs.KEY_HL_STYLE, 1);
+        colourRow("Glow colour", Prefs.KEY_HL_COL, 0xFF5AC8FA);
+        slider("Glow and lift strength: %d%%", Prefs.KEY_HL_STRENGTH, 0, 100, 80);
     }
 
     private void buildText() {
@@ -547,7 +550,8 @@ public class SettingsActivity extends Activity {
                     Prefs.KEY_HDR_SIZE, Prefs.KEY_SENDER_COL, Prefs.KEY_SENDER_SIZE, Prefs.KEY_SUBJECT_COL,
                     Prefs.KEY_SUBJECT_SIZE, Prefs.KEY_PREVIEW_COL, Prefs.KEY_PREVIEW_SIZE, Prefs.KEY_DATE_COL,
                     Prefs.KEY_DATE_SIZE, Prefs.KEY_HDR_STYLE, Prefs.KEY_SENDER_STYLE, Prefs.KEY_SUBJECT_STYLE,
-                    Prefs.KEY_PREVIEW_STYLE, Prefs.KEY_DATE_STYLE, Prefs.KEY_UNREAD_BOLD}) {
+                    Prefs.KEY_PREVIEW_STYLE, Prefs.KEY_DATE_STYLE, Prefs.KEY_UNREAD_BOLD, Prefs.KEY_HL_STYLE,
+                    Prefs.KEY_HL_COL, Prefs.KEY_HL_STRENGTH}) {
                 e.remove(k);
             }
             e.apply();
@@ -577,37 +581,6 @@ public class SettingsActivity extends Activity {
         }
 
         note("Last widget refresh: " + real.getString("last_run", "none yet"));
-
-        heading("Email link test");
-        note("Shows the web addresses Glass Mail would use for your newest email. Copy one and paste it into a "
-                + "browser on a computer where you're signed in to Gmail. If it opens the right email there, the "
-                + "address is correct and the phone's browser is what ignores it.");
-        MailCache.Snapshot snap = MailCache.load(this);
-        final String account = real.getString(Prefs.KEY_EMAIL, "");
-        if (snap.mails.isEmpty() || snap.mails.get(0).thread.isEmpty() || account.isEmpty()) {
-            note("No email loaded yet.");
-        } else {
-            final String th = snap.mails.get(0).thread;
-            final String[] links = {
-                    "https://mail.google.com/mail/u/0/#all/" + th,
-                    "https://mail.google.com/mail/u/0/?ui=2&view=pt&search=all&th=" + th,
-                    "https://mail.google.com/mail/u/0/h/?&v=c&th=" + th};
-            final String[] names = {"Standard", "Print view", "Basic view"};
-            for (int i = 0; i < links.length; i++) {
-                TextView t = note(names[i] + ": " + links[i]);
-                t.setTextSize(11);
-                t.setTextIsSelectable(true);
-                final String link = links[i];
-                final String name = names[i];
-                button("Copy the " + name.toLowerCase() + " link", v -> {
-                    android.content.ClipboardManager cm =
-                            (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Gmail link", link));
-                    Toast.makeText(this, "Link copied.", Toast.LENGTH_SHORT).show();
-                });
-            }
-            note("Newest email: \"" + snap.mails.get(0).subject + "\" from " + snap.mails.get(0).from);
-        }
 
         heading("Privacy");
         note("Your app password is stored encrypted on this phone only. Emails are downloaded to a small cache on "

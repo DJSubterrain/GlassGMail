@@ -14,7 +14,6 @@ final class Prefs {
     static final String KEY_BOX = "box";
     static final String KEY_COUNT = "count";
     static final String KEY_INTERVAL = "interval";
-    static final String KEY_OPEN = "open_mode4";
     static final String KEY_PREVIEW = "preview";
     static final String KEY_TINT = "tint";
     static final String KEY_PANEL_ALPHA = "panel_alpha";
@@ -44,17 +43,20 @@ final class Prefs {
     static final String KEY_PREVIEW_STYLE = "preview_style";
     static final String KEY_DATE_STYLE = "date_style";
     static final String KEY_UNREAD_BOLD = "unread_bold";
+    static final String KEY_HL_STYLE = "hl_style";
+    static final String KEY_HL_COL = "hl_col";
+    static final String KEY_HL_STRENGTH = "hl_strength";
     static final int STYLE_BOLD = 1;
     static final int STYLE_ITALIC = 2;
     static final int STYLE_UNDERLINE = 4;
 
     /** Every setting that goes through the Save button (not the account itself). */
     static final String[] SAVED_KEYS = {
-            KEY_BOX, KEY_COUNT, KEY_INTERVAL, KEY_OPEN, KEY_PREVIEW, KEY_TINT, KEY_PANEL_ALPHA, KEY_ROW_TINT,
+            KEY_BOX, KEY_COUNT, KEY_INTERVAL, KEY_PREVIEW, KEY_TINT, KEY_PANEL_ALPHA, KEY_ROW_TINT,
             KEY_ROW_ALPHA, KEY_RADIUS, KEY_SHEEN, KEY_EDGE, KEY_TEXT, KEY_HDR_COL, KEY_HDR_SIZE, KEY_SENDER_COL,
             KEY_SENDER_SIZE, KEY_SUBJECT_COL, KEY_SUBJECT_SIZE, KEY_PREVIEW_COL, KEY_PREVIEW_SIZE, KEY_DATE_COL,
             KEY_DATE_SIZE, KEY_HDR_STYLE, KEY_SENDER_STYLE, KEY_SUBJECT_STYLE, KEY_PREVIEW_STYLE, KEY_DATE_STYLE,
-            KEY_UNREAD_BOLD};
+            KEY_UNREAD_BOLD, KEY_HL_STYLE, KEY_HL_COL, KEY_HL_STRENGTH};
 
     /** Mailbox choices: shown name, and the IMAP search that picks them. */
     static final String[] BOX_NAMES = {"Primary", "Social", "Promotions", "Updates", "Inbox", "Unread", "Starred"};
@@ -64,11 +66,10 @@ final class Prefs {
             "ALL", "UNSEEN", "FLAGGED"};
 
     static final int[] INTERVALS = {15, 30, 60, 120, 240};
-    /** How a tap opens the email; see OpenMailActivity for what each one does. */
-    static final String[] OPEN_NAMES = {
-            "Gmail app, direct (like Gmail's own widget)", "Web browser, print view (shows the email)",
-            "Just open Gmail (not the email)"};
-    static final int DEF_OPEN = 0;
+    /** How unread emails stand out. */
+    static final String[] HL_NAMES = {"Off", "Glow", "Lift (shadow underneath)", "Glow and lift"};
+    static final int HL_GLOW = 1;
+    static final int HL_LIFT = 2;
 
     static final int MIN_COUNT = 5;
     static final int MAX_COUNT = 30;
@@ -100,6 +101,9 @@ final class Prefs {
         int hdrSize, senderSize, subjectSize, previewSize, dateSize;   // sp
         int hdrStyle, senderStyle, subjectStyle, previewStyle, dateStyle;   // STYLE_* masks
         boolean unreadBold;
+        int hlStyle;        // 0 off, 1 glow, 2 lift, 3 both
+        int hlCol;
+        int hlStrength;     // 0-100
         boolean preview;
         String boxName;
 
@@ -129,6 +133,9 @@ final class Prefs {
             l.previewStyle = p.getInt(KEY_PREVIEW_STYLE, 0);
             l.dateStyle = p.getInt(KEY_DATE_STYLE, 0);
             l.unreadBold = p.getBoolean(KEY_UNREAD_BOLD, true);
+            l.hlStyle = clamp(p.getInt(KEY_HL_STYLE, 1), 0, 3);
+            l.hlCol = p.getInt(KEY_HL_COL, 0xFF5AC8FA) | 0xFF000000;
+            l.hlStrength = clamp(p.getInt(KEY_HL_STRENGTH, 80), 0, 100);
             l.preview = p.getBoolean(KEY_PREVIEW, true);
             int box = clamp(p.getInt(KEY_BOX, 0), 0, BOX_NAMES.length - 1);
             l.boxName = BOX_NAMES[box];
