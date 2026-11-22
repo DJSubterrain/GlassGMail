@@ -55,7 +55,7 @@ final class Syncer {
                 result = "Error: " + t;
                 CrashLog.record(app, "refresh error", t);
             }
-            long left = 1100 - (System.currentTimeMillis() - start);
+            long left = 1600 - (System.currentTimeMillis() - start);
             if (left > 0) {
                 try {
                     Thread.sleep(left);

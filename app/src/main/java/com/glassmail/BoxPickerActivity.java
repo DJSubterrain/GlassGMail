@@ -24,8 +24,10 @@ public class BoxPickerActivity extends Activity {
             Prefs.draft(this).edit().putInt(Prefs.KEY_BOX, pos).apply();
             if (changed) {
                 MailCache.clear(this);   // never show the old tab's emails under the new tab's name
+                Syncer.setBusy(true);   // starts the light sweeping down the widget
                 MailWidget.refreshSoon(this);
-                Syncer.async(this, (error, count) -> MailWidget.refreshSoon(getApplicationContext()));
+                final android.content.Context app = getApplicationContext();
+                Syncer.asyncManual(app, () -> MailWidget.refreshSoon(app));
             }
             finish();
         });

@@ -99,4 +99,13 @@
                 android:padding="16dp" />
         </FrameLayout>
     </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/flare"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/flare_anim"
+        android:indeterminateOnly="false"
+        android:visibility="gone" />
 </FrameLayout>

@@ -147,6 +147,9 @@ public class MailWidget extends AppWidgetProvider {
         rv.setInt(R.id.compose_bg, "setColorFilter", look.rowTint | 0xFF000000);
         rv.setInt(R.id.compose_bg, "setImageAlpha", Math.round(Math.max(look.rowAlpha, 12) * 2.55f));
 
+        // A light sweeps down the glass while a new tab is loading.
+        rv.setViewVisibility(R.id.flare, Syncer.isBusy() ? View.VISIBLE : View.GONE);
+
         String empty;
         if (!snap.error.isEmpty()) {
             empty = snap.error;
