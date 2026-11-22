@@ -60,6 +60,20 @@ public class MailWidget extends AppWidgetProvider {
         super.onReceive(context, intent);
     }
 
+    /**
+     * Redraws now and again a few times over the next seconds. Some launchers drop a redraw that arrives
+     * while they are busy (for instance right after a pop-up closes), and this makes sure the last
+     * one gets through.
+     */
+    static void refreshSoon(Context context) {
+        final Context app = context.getApplicationContext();
+        refreshAll(app);
+        android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        for (long delay : new long[] {1200, 3000, 6000, 10000}) {
+            h.postDelayed(() -> refreshAll(app), delay);
+        }
+    }
+
     /** Redraws every copy of the widget with the current settings and emails. */
     static void refreshAll(Context context) {
         Context app = context.getApplicationContext();

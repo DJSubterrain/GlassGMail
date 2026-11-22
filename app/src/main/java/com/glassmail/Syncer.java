@@ -116,7 +116,10 @@ final class Syncer {
             try (ImapClient imap = ImapClient.connect("imap.gmail.com", 993)) {
                 imap.login(email, password);
                 List<ImapClient.Mail> mails = imap.newest(Prefs.BOX_QUERIES[box], count, email, 160);
-                MailCache.save(c, mails, "");
+                int boxNow = Prefs.clamp(p.getInt(Prefs.KEY_BOX, 0), 0, Prefs.BOX_QUERIES.length - 1);
+                if (boxNow == box) {
+                    MailCache.save(c, mails, "");
+                }   // otherwise the tab was switched meanwhile; the refresh that switch started will fill it
             } catch (ImapClient.ImapException e) {
                 error = e.getMessage();
             } catch (IOException e) {
