@@ -92,6 +92,7 @@ public class MailWidget extends AppWidgetProvider {
             Prefs.Look look = Prefs.Look.load(Prefs.get(app));
             RemoteViews title = new RemoteViews(app.getPackageName(), R.layout.widget_mail);
             title.setTextViewText(R.id.hdr_title, TextStyles.apply(look.boxName + " \u25BE", look.hdrStyle, false));
+            title.setViewVisibility(R.id.flare, Syncer.isBusy() ? View.VISIBLE : View.GONE);
             mgr.partiallyUpdateAppWidget(ids, title);
         } catch (RuntimeException e) {
             CrashLog.record(app, "title update", e);

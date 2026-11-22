@@ -55,7 +55,7 @@ final class Syncer {
                 result = "Error: " + t;
                 CrashLog.record(app, "refresh error", t);
             }
-            long left = 1600 - (System.currentTimeMillis() - start);
+            long left = 0 - (System.currentTimeMillis() - start);
             if (left > 0) {
                 try {
                     Thread.sleep(left);
@@ -106,6 +106,7 @@ final class Syncer {
         String email = p.getString(Prefs.KEY_EMAIL, "").trim();
         String password = Vault.load(c).replaceAll("\\s+", "");
         String error = "";
+        boolean superseded = false;
         if (email.isEmpty() || password.isEmpty()) {
             error = "Open Glass Mail settings and sign in.";
             MailCache.clear(c);
@@ -119,6 +120,8 @@ final class Syncer {
                 int boxNow = Prefs.clamp(p.getInt(Prefs.KEY_BOX, 0), 0, Prefs.BOX_QUERIES.length - 1);
                 if (boxNow == box) {
                     MailCache.save(c, mails, "");
+                } else {
+                    superseded = true;
                 }   // otherwise the tab was switched meanwhile; the refresh that switch started will fill it
             } catch (ImapClient.ImapException e) {
                 error = e.getMessage();
@@ -132,6 +135,9 @@ final class Syncer {
             if (!error.isEmpty()) {
                 MailCache.saveError(c, error);
             }
+        }
+        if (!superseded) {
+            busy = false;   // the emails are in: take the light away in the same redraw that shows them
         }
         MailWidget.refreshAll(c);
         return error;
