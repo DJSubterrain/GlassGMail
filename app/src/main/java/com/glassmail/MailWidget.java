@@ -72,6 +72,16 @@ public class MailWidget extends AppWidgetProvider {
             mgr.updateAppWidget(id, safeBuild(app, mgr, id));
         }
         mgr.notifyAppWidgetViewDataChanged(ids, R.id.list);
+        // Some launchers ignore a full redraw that arrives while the list is reloading, so the title
+        // (which tab is showing) is also sent on its own.
+        try {
+            Prefs.Look look = Prefs.Look.load(Prefs.get(app));
+            RemoteViews title = new RemoteViews(app.getPackageName(), R.layout.widget_mail);
+            title.setTextViewText(R.id.hdr_title, TextStyles.apply(look.boxName + " \u25BE", look.hdrStyle, false));
+            mgr.partiallyUpdateAppWidget(ids, title);
+        } catch (RuntimeException e) {
+            CrashLog.record(app, "title update", e);
+        }
     }
 
     private static Intent gmailIntent(Context c) {

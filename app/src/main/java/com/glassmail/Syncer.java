@@ -88,6 +88,12 @@ final class Syncer {
         final Context app = c.getApplicationContext();
         POOL.execute(() -> {
             String error = run(app);
+            try {
+                Thread.sleep(700);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            MailWidget.refreshAll(app);   // a second redraw, in case the launcher dropped the first
             if (done != null) {
                 done.finished(error, MailCache.load(app).mails.size());
             }

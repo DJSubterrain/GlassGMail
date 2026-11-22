@@ -10,8 +10,8 @@ android {
         applicationId = "com.glassmail"
         minSdk = 24
         targetSdk = 34
-        versionCode = 19
-        versionName = "0.6.0"
+        versionCode = 21
+        versionName = "0.6.2"
     }
 
     // A fixed signing key kept in the repository, so every build is signed the same way and a new

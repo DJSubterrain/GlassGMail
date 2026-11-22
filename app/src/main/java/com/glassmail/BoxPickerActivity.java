@@ -23,6 +23,7 @@ public class BoxPickerActivity extends Activity {
             real.edit().putInt(Prefs.KEY_BOX, pos).apply();
             Prefs.draft(this).edit().putInt(Prefs.KEY_BOX, pos).apply();
             if (changed) {
+                MailCache.clear(this);   // never show the old tab's emails under the new tab's name
                 MailWidget.refreshAll(this);
                 Syncer.async(this, null);
             }
