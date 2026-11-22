@@ -115,7 +115,20 @@ final class PreviewView extends View {
             boolean unread = row == SAMPLE[0] || row == SAMPLE[1];
             boolean glow = unread && (look.hlStyle & Prefs.HL_GLOW) != 0 && look.hlStrength > 0;
             boolean lift = unread && (look.hlStyle & Prefs.HL_LIFT) != 0 && look.hlStrength > 0;
+            boolean frame = unread && (look.hlStyle & Prefs.HL_FRAME) != 0 && look.hlStrength > 0;
             float strength = look.hlStrength / 100f;
+            if (frame) {
+                int[] ra = {0x0D, 0x1A, 0x2E, 0x4D, 0x80};
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(1.2f * density);
+                for (int i = 0; i < ra.length; i++) {
+                    float o = (ra.length - i) * density;
+                    paint.setColor(GlassPainter.withAlpha(look.hlCol, Math.min(1f, ra[i] / 255f * 1.25f * strength)));
+                    canvas.drawRoundRect(new RectF(r.left - o, r.top - o, r.right + o, r.bottom + o),
+                            14 * density + o, 14 * density + o, paint);
+                }
+                paint.setStyle(Paint.Style.FILL);
+            }
             if (lift) {
                 drawHalo(canvas, r, 0xFF000000, 0.22f * strength, true);
             }
@@ -125,10 +138,10 @@ final class PreviewView extends View {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(GlassPainter.withAlpha(look.rowTint, look.rowAlpha / 100f));
             canvas.drawRoundRect(r, 14 * density, 14 * density, paint);
-            if (glow || lift) {
+            if (glow || lift || frame) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(1.2f * density);
-                paint.setColor(GlassPainter.withAlpha(glow ? look.hlCol : 0xFFFFFFFF, 0.9f * strength));
+                paint.setColor(GlassPainter.withAlpha(glow || frame ? look.hlCol : 0xFFFFFFFF, 0.9f * strength));
                 canvas.drawRoundRect(r, 14 * density, 14 * density, paint);
                 paint.setStyle(Paint.Style.FILL);
             }

@@ -85,10 +85,16 @@ public class MailListService extends RemoteViewsService {
             // Unread emails can glow and/or lift off the panel.
             boolean glow = m.unread && (look.hlStyle & Prefs.HL_GLOW) != 0 && look.hlStrength > 0;
             boolean lift = m.unread && (look.hlStyle & Prefs.HL_LIFT) != 0 && look.hlStrength > 0;
+            boolean frame = m.unread && (look.hlStyle & Prefs.HL_FRAME) != 0 && look.hlStrength > 0;
             int alpha = Math.round(look.hlStrength * 2.55f);
+            rv.setViewVisibility(R.id.row_ring, frame ? View.VISIBLE : View.GONE);
+            if (frame) {
+                rv.setInt(R.id.row_ring, "setColorFilter", look.hlCol);
+                rv.setInt(R.id.row_ring, "setImageAlpha", Math.min(255, Math.round(alpha * 1.25f)));
+            }
             rv.setViewVisibility(R.id.row_glow, glow ? View.VISIBLE : View.GONE);
             rv.setViewVisibility(R.id.row_shadow, lift ? View.VISIBLE : View.GONE);
-            rv.setViewVisibility(R.id.row_edge, glow || lift ? View.VISIBLE : View.GONE);
+            rv.setViewVisibility(R.id.row_edge, glow || lift || frame ? View.VISIBLE : View.GONE);
             if (glow) {
                 rv.setInt(R.id.row_glow, "setColorFilter", look.hlCol);
                 rv.setInt(R.id.row_glow, "setImageAlpha", alpha);
@@ -97,8 +103,8 @@ public class MailListService extends RemoteViewsService {
                 rv.setInt(R.id.row_shadow, "setColorFilter", 0xFF000000);
                 rv.setInt(R.id.row_shadow, "setImageAlpha", alpha);
             }
-            if (glow || lift) {
-                rv.setInt(R.id.row_edge, "setColorFilter", glow ? look.hlCol : 0xFFFFFFFF);
+            if (glow || lift || frame) {
+                rv.setInt(R.id.row_edge, "setColorFilter", glow || frame ? look.hlCol : 0xFFFFFFFF);
                 rv.setInt(R.id.row_edge, "setImageAlpha", Math.round(alpha * 0.9f));
             }
             rv.setOnClickFillInIntent(R.id.row_root, new Intent());

@@ -14,6 +14,15 @@
         android:visibility="gone" />
 
     <ImageView
+        android:id="@+id/row_ring"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/row_ring"
+        android:visibility="gone" />
+
+    <ImageView
         android:id="@+id/row_shadow"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

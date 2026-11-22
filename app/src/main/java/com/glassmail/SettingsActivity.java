@@ -479,9 +479,9 @@ public class SettingsActivity extends Activity {
             int m = Prefs.INTERVALS[i];
             labels[i] = "Refresh every " + (m < 60 ? m + " minutes" : (m / 60) + (m == 60 ? " hour" : " hours"));
         }
-        spinner(labels, Prefs.KEY_INTERVAL, 1);
-        note("Android decides the exact moment, to save battery, and won't refresh more often than every 15 "
-                + "minutes. The refresh arrow on the widget updates it straight away.");
+        spinner(labels, Prefs.KEY_INTERVAL, Prefs.DEF_INTERVAL);
+        note("5 and 10 minutes use Android's alarm clock and may run a little late when the phone is "
+                + "asleep. Shorter refreshes use a little more battery.");
 
         CheckBox pv = new CheckBox(this);
         pv.setText("Show a preview of each email's text");
@@ -511,9 +511,9 @@ public class SettingsActivity extends Activity {
         heading("Unread emails");
         note("Unread emails can stand out with a glow around them, or a shadow underneath that makes them look "
                 + "raised off the panel. They are also bold unless you turn that off under Text.");
-        spinner(Prefs.HL_NAMES, Prefs.KEY_HL_STYLE, 1);
-        colourRow("Glow colour", Prefs.KEY_HL_COL, 0xFF5AC8FA);
-        slider("Glow and lift strength: %d%%", Prefs.KEY_HL_STRENGTH, 0, 100, 80);
+        spinner(Prefs.HL_NAMES, Prefs.KEY_HL_STYLE, Prefs.DEF_HL);
+        colourRow("Highlight colour", Prefs.KEY_HL_COL, 0xFF5AC8FA);
+        slider("Highlight strength: %d%%", Prefs.KEY_HL_STRENGTH, 0, 100, 80);
     }
 
     private void buildText() {

@@ -55,31 +55,6 @@
                 android:src="@drawable/ic_settings" />
 
             <FrameLayout
-                android:id="@+id/hdr_refresh_box"
-                android:layout_width="40dp"
-                android:layout_height="40dp">
-
-                <ImageView
-                    android:id="@+id/hdr_refresh"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="Refresh"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_refresh" />
-
-                <ProgressBar
-                    android:id="@+id/hdr_spin"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:indeterminate="true"
-                    android:indeterminateDrawable="@drawable/refresh_spin"
-                    android:indeterminateDuration="900"
-                    android:indeterminateOnly="true"
-                    android:padding="10dp"
-                    android:visibility="gone" />
-            </FrameLayout>
-
-            <FrameLayout
                 android:id="@+id/hdr_compose"
                 android:layout_width="56dp"
                 android:layout_height="40dp"

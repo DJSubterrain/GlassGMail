@@ -13,7 +13,7 @@ final class Prefs {
     static final String KEY_EMAIL = "email";
     static final String KEY_BOX = "box";
     static final String KEY_COUNT = "count";
-    static final String KEY_INTERVAL = "interval";
+    static final String KEY_INTERVAL = "interval2";
     static final String KEY_PREVIEW = "preview";
     static final String KEY_TINT = "tint";
     static final String KEY_PANEL_ALPHA = "panel_alpha";
@@ -65,11 +65,17 @@ final class Prefs {
             "X-GM-RAW \"category:promotions\"", "X-GM-RAW \"category:updates\"",
             "ALL", "UNSEEN", "FLAGGED"};
 
-    static final int[] INTERVALS = {15, 30, 60, 120, 240};
+    static final int[] INTERVALS = {5, 10, 15, 30, 60, 120, 240};
+    /** Index of 30 minutes. */
+    static final int DEF_INTERVAL = 3;;
     /** How unread emails stand out. */
-    static final String[] HL_NAMES = {"Off", "Glow", "Lift (shadow underneath)", "Glow and lift"};
+    static final String[] HL_NAMES = {"Off", "Colour fill", "Lift (shadow underneath)",
+            "Colour fill and lift", "Glowing frame", "Glowing frame and colour fill", "Glowing frame and lift",
+            "Glowing frame, colour fill and lift"};
     static final int HL_GLOW = 1;
     static final int HL_LIFT = 2;
+    static final int HL_FRAME = 4;
+    static final int DEF_HL = 4;
 
     static final int MIN_COUNT = 5;
     static final int MAX_COUNT = 30;
@@ -101,7 +107,7 @@ final class Prefs {
         int hdrSize, senderSize, subjectSize, previewSize, dateSize;   // sp
         int hdrStyle, senderStyle, subjectStyle, previewStyle, dateStyle;   // STYLE_* masks
         boolean unreadBold;
-        int hlStyle;        // 0 off, 1 glow, 2 lift, 3 both
+        int hlStyle;        // bit flags: 1 colour fill, 2 lift, 4 glowing frame
         int hlCol;
         int hlStrength;     // 0-100
         boolean preview;
@@ -133,7 +139,7 @@ final class Prefs {
             l.previewStyle = p.getInt(KEY_PREVIEW_STYLE, 0);
             l.dateStyle = p.getInt(KEY_DATE_STYLE, 0);
             l.unreadBold = p.getBoolean(KEY_UNREAD_BOLD, true);
-            l.hlStyle = clamp(p.getInt(KEY_HL_STYLE, 1), 0, 3);
+            l.hlStyle = clamp(p.getInt(KEY_HL_STYLE, DEF_HL), 0, 7);
             l.hlCol = p.getInt(KEY_HL_COL, 0xFF5AC8FA) | 0xFF000000;
             l.hlStrength = clamp(p.getInt(KEY_HL_STRENGTH, 80), 0, 100);
             l.preview = p.getBoolean(KEY_PREVIEW, true);

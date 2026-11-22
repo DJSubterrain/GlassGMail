@@ -17,7 +17,7 @@ import android.widget.RemoteViews;
 
 /** The home-screen widget: a glass panel with a header and a scrolling list of emails. */
 public class MailWidget extends AppWidgetProvider {
-    static final String ACTION_REFRESH = "com.glassmail.REFRESH";
+    static final String ACTION_TICK = "com.glassmail.TICK";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager mgr, int[] ids) {
@@ -25,6 +25,7 @@ public class MailWidget extends AppWidgetProvider {
             mgr.updateAppWidget(id, safeBuild(context, mgr, id));
         }
         mgr.notifyAppWidgetViewDataChanged(ids, R.id.list);
+        SyncJobService.schedule(context);
         if (System.currentTimeMillis() - MailCache.load(context).synced > 10 * 60_000L) {
             Syncer.async(context, null);
         }
@@ -48,12 +49,12 @@ public class MailWidget extends AppWidgetProvider {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (ACTION_REFRESH.equals(intent.getAction())) {
-            // Show the spinning arrow straight away, then do the work.
-            Syncer.setBusy(true);
-            refreshAll(context);
+        if (ACTION_TICK.equals(intent.getAction())) {
             final PendingResult pending = goAsync();
-            Syncer.asyncManual(context, pending::finish);
+            Syncer.async(context, (error, count) -> {
+                SyncJobService.schedule(context);
+                pending.finish();
+            });
             return;
         }
         super.onReceive(context, intent);
@@ -118,18 +119,9 @@ public class MailWidget extends AppWidgetProvider {
         rv.setTextViewTextSize(R.id.hdr_title, TypedValue.COMPLEX_UNIT_SP, look.hdrSize);
         rv.setInt(R.id.hdr_icon, "setColorFilter", col);
         rv.setInt(R.id.hdr_settings, "setColorFilter", col);
-        rv.setInt(R.id.hdr_refresh, "setColorFilter", col);
         rv.setInt(R.id.compose_icon, "setColorFilter", col);
         rv.setInt(R.id.compose_bg, "setColorFilter", look.rowTint | 0xFF000000);
         rv.setInt(R.id.compose_bg, "setImageAlpha", Math.round(Math.max(look.rowAlpha, 12) * 2.55f));
-
-        // The refresh arrow spins while a refresh is running.
-        boolean busy = Syncer.isBusy();
-        rv.setViewVisibility(R.id.hdr_refresh, busy ? View.GONE : View.VISIBLE);
-        rv.setViewVisibility(R.id.hdr_spin, busy ? View.VISIBLE : View.GONE);
-        if (Build.VERSION.SDK_INT >= 31) {
-            rv.setColorStateList(R.id.hdr_spin, "setIndeterminateTintList", ColorStateList.valueOf(col));
-        }
 
         String empty;
         if (!snap.error.isEmpty()) {
@@ -157,8 +149,6 @@ public class MailWidget extends AppWidgetProvider {
         rv.setOnClickPendingIntent(R.id.hdr_icon, PendingIntent.getActivity(c, 5, gmailIntent(c), imm));
         Intent settings = new Intent(c, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         rv.setOnClickPendingIntent(R.id.hdr_settings, PendingIntent.getActivity(c, 2, settings, imm));
-        Intent refresh = new Intent(c, MailWidget.class).setAction(ACTION_REFRESH);
-        rv.setOnClickPendingIntent(R.id.hdr_refresh_box, PendingIntent.getBroadcast(c, 3, refresh, imm));
         Intent compose = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"));
         compose.setPackage("com.google.android.gm");
         if (compose.resolveActivity(c.getPackageManager()) == null) {
