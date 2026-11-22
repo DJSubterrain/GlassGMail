@@ -59,11 +59,11 @@ final class Prefs {
             KEY_UNREAD_BOLD, KEY_HL_STYLE, KEY_HL_COL, KEY_HL_STRENGTH};
 
     /** Mailbox choices: shown name, and the IMAP search that picks them. */
-    static final String[] BOX_NAMES = {"Primary", "Social", "Promotions", "Updates", "Inbox", "Unread", "Starred"};
+    static final String[] BOX_NAMES = {"Primary", "Social", "Promotions", "Updates", "Forums", "Inbox", "Unread", "Starred"};
     static final String[] BOX_QUERIES = {
             "X-GM-RAW \"category:primary\"", "X-GM-RAW \"category:social\"",
             "X-GM-RAW \"category:promotions\"", "X-GM-RAW \"category:updates\"",
-            "ALL", "UNSEEN", "FLAGGED"};
+            "X-GM-RAW \"category:forums\"", "ALL", "UNSEEN", "FLAGGED"};
 
     static final int[] INTERVALS = {5, 10, 15, 30, 60, 120, 240};
     /** Index of 30 minutes. */

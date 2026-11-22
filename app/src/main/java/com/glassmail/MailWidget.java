@@ -110,7 +110,7 @@ public class MailWidget extends AppWidgetProvider {
         rv.setImageViewBitmap(R.id.panel_bg, GlassPainter.panelBitmap(c, w, h, look));
 
         int col = look.hdrCol;
-        String title = look.boxName;
+        String title = look.boxName + " \u25BE";
         if (!snap.error.isEmpty() && !snap.mails.isEmpty()) {
             title += " (not updated)";
         }
@@ -145,7 +145,8 @@ public class MailWidget extends AppWidgetProvider {
         int mut = PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
         // Tapping an email opens the Gmail app on your inbox.
         rv.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(c, 0, gmailIntent(c), mut));
-        rv.setOnClickPendingIntent(R.id.hdr_title, PendingIntent.getActivity(c, 1, gmailIntent(c), imm));
+        Intent picker = new Intent(c, BoxPickerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        rv.setOnClickPendingIntent(R.id.hdr_title, PendingIntent.getActivity(c, 1, picker, imm));
         rv.setOnClickPendingIntent(R.id.hdr_icon, PendingIntent.getActivity(c, 5, gmailIntent(c), imm));
         Intent settings = new Intent(c, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         rv.setOnClickPendingIntent(R.id.hdr_settings, PendingIntent.getActivity(c, 2, settings, imm));

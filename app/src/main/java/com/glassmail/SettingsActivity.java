@@ -470,7 +470,7 @@ public class SettingsActivity extends Activity {
     private void buildMail() {
         heading("What to show");
         spinner(Prefs.BOX_NAMES, Prefs.KEY_BOX, 0);
-        note("Primary, Social, Promotions and Updates are Gmail's own tabs.");
+        note("Primary, Social, Promotions, Updates and Forums are Gmail's own tabs. You can also switch tab by tapping the title on the widget.");
 
         slider("Number of emails: %d", Prefs.KEY_COUNT, Prefs.MIN_COUNT, Prefs.MAX_COUNT, 12);
 

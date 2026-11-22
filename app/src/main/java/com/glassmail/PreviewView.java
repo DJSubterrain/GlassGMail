@@ -81,7 +81,7 @@ final class PreviewView extends View {
         paint.setColor(look.hdrCol);
         setFace(look.hdrStyle, false);
         paint.setTextSize(sp(look.hdrSize));
-        canvas.drawText(look.boxName, pad + 4 * density, pad + 10 * density + sp(look.hdrSize) * 0.5f, paint);
+        canvas.drawText(look.boxName + " \u25BE", pad + 4 * density, pad + 10 * density + sp(look.hdrSize) * 0.5f, paint);
 
         RectF pill = new RectF(w - pad - 46 * density, pad, w - pad, pad + 32 * density);
         paint.setColor(GlassPainter.withAlpha(look.rowTint, Math.max(look.rowAlpha, 12) / 100f));
