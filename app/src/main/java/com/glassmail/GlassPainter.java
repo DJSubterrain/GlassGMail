@@ -64,4 +64,25 @@ final class GlassPainter {
         drawPanel(canvas, bw, bh, look.radiusDp * density * scale, stroke, look);
         return bmp;
     }
+
+    private static final int[] RING_ALPHA = {0x0D, 0x1A, 0x2E, 0x4D, 0x80};
+
+    /** A hollow coloured halo for an unread email; the email itself sits 5dp inside the edges. */
+    static Bitmap ringBitmap(float density, int wDp, int hDp, int colour, float strength) {
+        int w = Math.max(1, Math.round(wDp * density));
+        int h = Math.max(1, Math.round(hDp * density));
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bmp);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.2f * density);
+        float m = 5 * density;
+        for (int i = 0; i < RING_ALPHA.length; i++) {
+            float o = (RING_ALPHA.length - i) * density;
+            p.setColor(withAlpha(colour, Math.min(1f, RING_ALPHA[i] / 255f * 1.25f * strength)));
+            RectF r = new RectF(m - o, m - o, w - m + o, h - m + o);
+            canvas.drawRoundRect(r, 14 * density + o, 14 * density + o, p);
+        }
+        return bmp;
+    }
 }

@@ -6,6 +6,7 @@
         android:right="0dp"
         android:top="0dp">
         <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
             <stroke
                 android:width="1.2dp"
                 android:color="#0DFFFFFF" />
@@ -18,6 +19,7 @@
         android:right="1dp"
         android:top="1dp">
         <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
             <stroke
                 android:width="1.2dp"
                 android:color="#1AFFFFFF" />
@@ -30,6 +32,7 @@
         android:right="2dp"
         android:top="2dp">
         <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
             <stroke
                 android:width="1.2dp"
                 android:color="#2EFFFFFF" />
@@ -42,6 +45,7 @@
         android:right="3dp"
         android:top="3dp">
         <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
             <stroke
                 android:width="1.2dp"
                 android:color="#4DFFFFFF" />
@@ -54,6 +58,7 @@
         android:right="4dp"
         android:top="4dp">
         <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
             <stroke
                 android:width="1.2dp"
                 android:color="#80FFFFFF" />

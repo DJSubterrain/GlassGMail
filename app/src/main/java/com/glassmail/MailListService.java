@@ -21,7 +21,8 @@ import java.util.Locale;
 public class MailListService extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
-        return new Factory(getApplicationContext());
+        return new Factory(getApplicationContext(),
+                intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 0));
     }
 
     private static final class Factory implements RemoteViewsFactory {
@@ -29,8 +30,12 @@ public class MailListService extends RemoteViewsService {
         private List<ImapClient.Mail> mails = new ArrayList<>();
         private Prefs.Look look = new Prefs.Look();
 
-        Factory(Context context) {
+        private final int widgetId;
+        private int widthDp = 300;
+
+        Factory(Context context, int widgetId) {
             this.context = context;
+            this.widgetId = widgetId;
         }
 
         @Override
@@ -41,6 +46,15 @@ public class MailListService extends RemoteViewsService {
         @Override
         public void onDataSetChanged() {
             look = Prefs.Look.load(Prefs.get(context));
+            try {
+                android.os.Bundle o = android.appwidget.AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId);
+                boolean land = context.getResources().getConfiguration().orientation
+                        == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+                widthDp = o.getInt(land ? android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+                        : android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) - 10;
+            } catch (RuntimeException ignored) {
+                widthDp = 300;
+            }
             mails = MailCache.load(context).mails;
         }
 
@@ -89,8 +103,11 @@ public class MailListService extends RemoteViewsService {
             int alpha = Math.round(look.hlStrength * 2.55f);
             rv.setViewVisibility(R.id.row_ring, frame ? View.VISIBLE : View.GONE);
             if (frame) {
-                rv.setInt(R.id.row_ring, "setColorFilter", look.hlCol);
-                rv.setInt(R.id.row_ring, "setImageAlpha", Math.min(255, Math.round(alpha * 1.25f)));
+                float h = 10 + 18 + look.senderSize * 1.2f + look.subjectSize * 1.25f
+                        + (look.preview && !preview.isEmpty() ? look.previewSize * 1.25f : 0);
+                rv.setImageViewBitmap(R.id.row_ring, GlassPainter.ringBitmap(
+                        context.getResources().getDisplayMetrics().density,
+                        Math.max(60, widthDp), Math.round(h), look.hlCol, look.hlStrength / 100f));
             }
             rv.setViewVisibility(R.id.row_glow, glow ? View.VISIBLE : View.GONE);
             rv.setViewVisibility(R.id.row_shadow, lift ? View.VISIBLE : View.GONE);
