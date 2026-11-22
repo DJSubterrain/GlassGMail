@@ -14,7 +14,7 @@ final class Prefs {
     static final String KEY_BOX = "box";
     static final String KEY_COUNT = "count";
     static final String KEY_INTERVAL = "interval";
-    static final String KEY_OPEN = "open_mode3";
+    static final String KEY_OPEN = "open_mode4";
     static final String KEY_PREVIEW = "preview";
     static final String KEY_TINT = "tint";
     static final String KEY_PANEL_ALPHA = "panel_alpha";
@@ -66,7 +66,7 @@ final class Prefs {
     static final int[] INTERVALS = {15, 30, 60, 120, 240};
     /** How a tap opens the email; see OpenMailActivity for what each one does. */
     static final String[] OPEN_NAMES = {
-            "Web browser, print view (shows the email)", "Gmail app (account number)", "Gmail app (by address)",
+            "Gmail app, direct (like Gmail's own widget)", "Web browser, print view (shows the email)",
             "Just open Gmail (not the email)"};
     static final int DEF_OPEN = 0;
 

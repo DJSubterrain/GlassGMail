@@ -494,10 +494,10 @@ public class SettingsActivity extends Activity {
 
         heading("When you tap an email");
         spinner(Prefs.OPEN_NAMES, Prefs.KEY_OPEN, Prefs.DEF_OPEN);
-        note("\"Print view\" opens the exact email in your browser. Your phone shows a print dialog over it: tap "
-                + "Cancel and the email is there to read. (Gmail's normal page can't be linked to an email from a "
-                + "phone browser.) The \"Gmail app\" choices ask the Gmail app to open the email; on some phones "
-                + "that crashes Gmail. \"Just open Gmail\" opens Gmail's inbox and nothing else.");
+        note("\"Gmail app, direct\" opens the exact email in the Gmail app, the same way Gmail's own widget does. If "
+                + "Gmail won't take it, Glass Mail falls back to the print view. \"Print view\" opens the email in "
+                + "your browser behind a print dialog: tap Cancel and the email is there to read. \"Just open "
+                + "Gmail\" opens your inbox and nothing else.");
     }
 
     private void buildLook() {
