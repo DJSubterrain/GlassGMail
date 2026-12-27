@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Down the panel from near the top (-42) to near the bottom (+42), then rests out of sight before the next pass. -->
 <objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
-    android:duration="1500"
-    android:interpolator="@android:interpolator/accelerate_decelerate"
-    android:propertyName="translateY"
+    android:duration="2400"
     android:repeatCount="-1"
-    android:repeatMode="restart"
-    android:valueFrom="-30"
-    android:valueTo="100"
-    android:valueType="floatType" />
+    android:repeatMode="restart">
+    <propertyValuesHolder android:propertyName="translateY">
+        <keyframe android:fraction="0" android:value="-42" />
+        <keyframe android:fraction="0.82" android:interpolator="@android:interpolator/fast_out_slow_in" android:value="42" />
+        <keyframe android:fraction="1" android:value="42" />
+    </propertyValuesHolder>
+</objectAnimator>

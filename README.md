@@ -24,5 +24,6 @@ The app password is encrypted with an Android Keystore key and never leaves the 
 ## Notes
 - Android widgets cannot blur what is behind them; the glass is a tinted translucent panel with a sheen and edge light.
 - Rows open the Gmail app, not the individual message (IMAP has no way to link to one).
+- While mail loads, a soft light fades in at the top of the panel, sweeps down inside the glass and fades out near the bottom; it stays clear of the rounded corners and edges.
 - Refresh interval is 15 minutes to 4 hours; Android chooses the exact moment to save battery.
 - Built by GitHub Actions (`.github/workflows`), signed with the fixed key `app/glassmail.keystore` so updates install over the old version. Keep the repository private.
