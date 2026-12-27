@@ -19,7 +19,23 @@ jobs:
       - name: Accept Android SDK licences
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      # The signing key lives in GitHub secrets, never in the repository.
+      - name: Restore the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.GLASSMAIL_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::The signing key secrets are missing (GLASSMAIL_KEYSTORE_B64 and friends), so this build would not install over earlier ones. Add them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/glassmail.keystore"
+          echo "GLASSMAIL_KEYSTORE=$RUNNER_TEMP/glassmail.keystore" >> "$GITHUB_ENV"
+
       - name: Build debug APK
+        env:
+          GLASSMAIL_KEYSTORE_PASSWORD: ${{ secrets.GLASSMAIL_KEYSTORE_PASSWORD }}
+          GLASSMAIL_KEY_ALIAS: ${{ secrets.GLASSMAIL_KEY_ALIAS }}
+          GLASSMAIL_KEY_PASSWORD: ${{ secrets.GLASSMAIL_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug

@@ -10,18 +10,22 @@ android {
         applicationId = "com.glassmail"
         minSdk = 24
         targetSdk = 34
-        versionCode = 25
-        versionName = "0.7.2"
+        versionCode = 26
+        versionName = "0.7.3"
     }
 
-    // A fixed signing key kept in the repository, so every build is signed the same way and a new
-    // build installs over the old one (keeping its settings). Personal build key: keep the repo private.
+    // Every build is signed with one fixed key, so each version installs over the last one and keeps its settings.
+    // The key is NOT in the repository: the build server supplies it through these environment variables
+    // (stored as GitHub secrets). Without them the build uses Android's own throwaway debug key.
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("glassmail.keystore")
-            storePassword = "glassmail"
-            keyAlias = "glassmail"
-            keyPassword = "glassmail"
+        val keystorePath = System.getenv("GLASSMAIL_KEYSTORE")
+        if (keystorePath != null && file(keystorePath).exists()) {
+            getByName("debug") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("GLASSMAIL_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("GLASSMAIL_KEY_ALIAS")
+                keyPassword = System.getenv("GLASSMAIL_KEY_PASSWORD")
+            }
         }
     }
 
